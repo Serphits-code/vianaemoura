@@ -272,26 +272,92 @@
       : '';
   }
 
-  // Per-cell debounced save queue -> prevents overlapping saves on fast typing
+  // Per-cell instant save queue (60ms debounce + flush on blur / page leave / tab switch)
   const pendingCellSaves = new Map();
-  async function persistCellChange(monthId, projectId, day, pr, field, value) {
+  const pendingActionSaves = new Map();
+
+  function formatTimeNow() {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+  }
+
+  function setStatusPill(id, text, busy = false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = busy ? `⏳ ${text}` : `✓ ${text}`;
+  }
+
+  async function sendCellPayload(payload, keepalive = false) {
+    await api('/api/entry/cell', {
+      method: 'POST',
+      keepalive,
+      body: JSON.stringify(payload)
+    });
+  }
+
+  function persistCellChange(monthId, projectId, day, pr, field, value, immediate = false) {
     const k = `${monthId}|${projectId}|${day}|${pr}|${field}`;
-    clearTimeout(pendingCellSaves.get(k));
+    const existing = pendingCellSaves.get(k);
+    if (existing) clearTimeout(existing.timer);
     markSavedBadge(true);
-    const timer = setTimeout(async () => {
+    const payload = { monthId, projectId, day, pr, field, value };
+
+    const exec = async () => {
       pendingCellSaves.delete(k);
       try {
-        await api('/api/entry/cell', {
-          method: 'POST',
-          body: JSON.stringify({ monthId, projectId, day, pr, field, value })
-        });
+        await sendCellPayload(payload, false);
         if (pendingCellSaves.size === 0) markSavedBadge(false);
       } catch (err) {
         toast(err.message);
       }
-    }, 220);
-    pendingCellSaves.set(k, timer);
+    };
+
+    if (immediate) {
+      return exec();
+    }
+    const timer = setTimeout(exec, 75);
+    pendingCellSaves.set(k, { timer, payload, exec });
   }
+
+  function flushCellKey(monthId, projectId, day, pr, field) {
+    const k = `${monthId}|${projectId}|${day}|${pr}|${field}`;
+    const entry = pendingCellSaves.get(k);
+    if (entry) {
+      clearTimeout(entry.timer);
+      return entry.exec();
+    }
+  }
+
+  async function flushAllPendingSaves(useKeepalive = false) {
+    const cellPromises = [];
+    pendingCellSaves.forEach((entry, k) => {
+      clearTimeout(entry.timer);
+      pendingCellSaves.delete(k);
+      if (useKeepalive) {
+        fetch('/api/entry/cell', {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry.payload)
+        }).catch(() => {});
+      } else {
+        cellPromises.push(entry.exec());
+      }
+    });
+
+    const actPromises = [];
+    pendingActionSaves.forEach((entry, k) => {
+      clearTimeout(entry.timer);
+      pendingActionSaves.delete(k);
+      actPromises.push(entry.exec(useKeepalive));
+    });
+
+    if (!useKeepalive) {
+      await Promise.all([...cellPromises, ...actPromises]);
+    }
+  }
+
+  window.addEventListener('pagehide', () => flushAllPendingSaves(true));
 
   function renderEntryView() {
     const month = getMonth();
@@ -451,7 +517,11 @@
             ensureEntrySlot(month, projId, d)[key] = numVal;
           }
           updateAllGridSummaries(month, projId);
-          persistCellChange(month.id, projId, d, pr, key, numVal);
+          persistCellChange(month.id, projId, d, pr, key, numVal, false);
+        });
+
+        inp.addEventListener('blur', () => {
+          flushCellKey(month.id, projId, Number(inp.dataset.day), inp.dataset.pr, inp.dataset.key);
         });
 
         inp.addEventListener('keydown', (e) => {
@@ -550,12 +620,50 @@
     document.getElementById('f_obs').readOnly = isReadOnlyAuto;
 
     if (!isReadOnlyAuto) {
+      const prevMap = prevInfo.values;
       METRIC_FIELDS.forEach((f) => {
         const rEl = document.getElementById(`sr_${f}`);
-        if (rEl) rEl.addEventListener('input', () => updateSingleLiveStatus(month, projId));
-        const pEl = document.getElementById(`sp_${f}`);
-        if (pEl) pEl.addEventListener('input', () => updateSingleLiveStatus(month, projId));
+        if (!rEl) return;
+        const syncMetricR = (immediate) => {
+          const rawStr = rEl.value.trim();
+          let valToSave = null;
+          if (rawStr !== '') {
+            const rawNum = Math.max(0, Number(rawStr));
+            valToSave = singleInputMode === 'cumulative' ? rawNum : Math.max(0, prevMap[f] + rawNum);
+          } else if (singleInputMode === 'daily') {
+            valToSave = null;
+          }
+          ensureEntrySlot(month, projId, singleDay)[f] = valToSave;
+          updateSingleLiveStatus(month, projId);
+          const chip = document.querySelector(`#entryDayChips .day-chip[data-day="${singleDay}"]`);
+          if (chip) chip.classList.toggle('filled', hasAnyRealizedValue(month.entries[projId][String(singleDay)]));
+          persistCellChange(month.id, projId, singleDay, 'R', f, valToSave, immediate);
+        };
+        rEl.addEventListener('input', () => syncMetricR(false));
+        rEl.addEventListener('blur', () => flushCellKey(month.id, projId, singleDay, 'R', f));
       });
+
+      PLANNED_FIELDS.forEach((f) => {
+        const pEl = document.getElementById(`sp_${f}`);
+        if (!pEl) return;
+        const syncMetricP = () => {
+          const s = pEl.value.trim();
+          const numVal = s === '' ? null : Math.max(0, Number(s));
+          ensurePlannedSlot(month, projId, singleDay)[f] = numVal;
+          updateSingleLiveStatus(month, projId);
+          persistCellChange(month.id, projId, singleDay, 'P', f, numVal, false);
+        };
+        pEl.addEventListener('input', syncMetricP);
+        pEl.addEventListener('blur', () => flushCellKey(month.id, projId, singleDay, 'P', f));
+      });
+
+      const obsEl = document.getElementById('f_obs');
+      obsEl.oninput = () => {
+        const val = obsEl.value.trim();
+        ensureEntrySlot(month, projId, singleDay).obs = val;
+        persistCellChange(month.id, projId, singleDay, 'R', 'obs', val, false);
+      };
+      obsEl.onblur = () => flushCellKey(month.id, projId, singleDay, 'R', 'obs');
     }
     updateSingleLiveStatus(month, projId);
   }
@@ -627,29 +735,14 @@
       : '<span class="badge badge-gray">—</span>');
   }
 
-  async function saveSingleDay(advanceNext) {
+  function goToNextSingleDay() {
     const month = getMonth();
-    if (entryProjectId === 'geral' && month.geralMode === 'auto') {
-      toast('Troque para uma Equipe ou para "Edição Direta no Geral" para salvar.');
-      return;
-    }
-    const { rVals, pVals } = computeSingleValuesFromForm(month, entryProjectId);
-    markSavedBadge(true);
-    try {
-      await api('/api/entry/day', {
-        method: 'POST',
-        body: JSON.stringify({ monthId: month.id, projectId: entryProjectId, day: singleDay, planned: pVals, realized: rVals })
-      });
-      await reloadStateFromServer();
-      markSavedBadge(false);
-      toast(`Dia ${String(singleDay).padStart(2, '0')} salvo no SQLite!`);
-      if (advanceNext) {
-        const idx = month.days.indexOf(singleDay);
-        if (idx >= 0 && idx + 1 < month.days.length) singleDay = month.days[idx + 1];
-      }
+    const idx = month.days.indexOf(singleDay);
+    if (idx >= 0 && idx + 1 < month.days.length) {
+      singleDay = month.days[idx + 1];
       renderEntryView();
-    } catch (err) {
-      toast(err.message);
+    } else {
+      toast('Este já é o último dia útil cadastrado no mês.');
     }
   }
 
@@ -744,15 +837,15 @@
       tHtml += `<tr>
         <td><input type="text" data-team-name="${p.id}" value="${p.name}" style="width:190px; font-weight:700;" /></td>
         <td class="num"><input type="number" min="1" max="100" data-team-cnt="${p.id}" value="${p.team}" style="width:74px; text-align:right; font-weight:700;" /></td>
-        <td class="num"><span class="badge badge-blue">${fmtDec(share)}%</span></td>
-        <td class="num">${sg.montados}</td>
-        <td class="num"><strong>${sg.contratados}</strong></td>
+        <td class="num"><span class="badge badge-blue" data-team-share="${p.id}">${fmtDec(share)}%</span></td>
+        <td class="num" data-team-mont="${p.id}">${sg.montados}</td>
+        <td class="num"><strong data-team-cont="${p.id}">${sg.contratados}</strong></td>
         <td class="num"><button type="button" class="btn btn-sm btn-danger" data-del-team="${p.id}" ${appState.projects.length <= 1 ? 'disabled' : ''}>Remover</button></td>
       </tr>`;
     });
     tHtml += `<tr class="total-row">
-      <td>TOTAL (${appState.projects.length} equipes)</td>
-      <td class="num">${totalP} promotores</td>
+      <td>TOTAL (<span id="teamsTotalCount">${appState.projects.length}</span> equipes)</td>
+      <td class="num"><span id="teamsTotalProm">${totalP}</span> promotores</td>
       <td class="num">100,0%</td>
       <td class="num">${curRules.montadosTotal}</td>
       <td class="num">${curRules.contratadosTotal}</td>
@@ -761,6 +854,59 @@
 
     const teamTbl = document.getElementById('teamsSetupTable');
     teamTbl.innerHTML = tHtml;
+
+    const scheduleTeamsAutoSave = (immediate = false) => {
+      // Update in-memory state + live shares WITHOUT destroying focused inputs
+      const updates = [];
+      appState.projects.forEach((p) => {
+        const nInp = teamTbl.querySelector(`[data-team-name="${p.id}"]`);
+        const cInp = teamTbl.querySelector(`[data-team-cnt="${p.id}"]`);
+        const nm = nInp ? nInp.value.trim() : p.name;
+        const cnt = cInp ? Math.max(1, Math.round(Number(cInp.value || 1))) : p.team;
+        if (nm) p.name = nm;
+        p.team = cnt;
+        updates.push({ id: p.id, name: p.name, team: p.team });
+      });
+
+      const newTotalP = appState.projects.reduce((a, b) => a + Number(b.team || 0), 0);
+      const newSplit = computeTeamGoalsClient(curRules, appState.projects);
+      appState.projects.forEach((p) => {
+        const sEl = teamTbl.querySelector(`[data-team-share="${p.id}"]`);
+        const mEl = teamTbl.querySelector(`[data-team-mont="${p.id}"]`);
+        const kEl = teamTbl.querySelector(`[data-team-cont="${p.id}"]`);
+        const sg = newSplit.goals[p.id] || { montados: 0, contratados: 0 };
+        if (sEl) sEl.textContent = `${fmtDec(newTotalP > 0 ? (p.team / newTotalP) * 100 : 0)}%`;
+        if (mEl) mEl.textContent = sg.montados;
+        if (kEl) kEl.textContent = sg.contratados;
+      });
+      const totPromEl = document.getElementById('teamsTotalProm');
+      if (totPromEl) totPromEl.textContent = newTotalP;
+
+      const prevAction = pendingActionSaves.get('teams');
+      if (prevAction) clearTimeout(prevAction.timer);
+      setStatusPill('teamsAutoStatus', 'Salvando equipes...', true);
+      const exec = async (keepalive = false) => {
+        pendingActionSaves.delete('teams');
+        try {
+          await api('/api/teams', { method: 'PUT', keepalive: Boolean(keepalive), body: JSON.stringify({ teams: updates }) });
+          setStatusPill('teamsAutoStatus', `Equipes salvas às ${formatTimeNow()}`, false);
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+      if (immediate) return exec(false);
+      const timer = setTimeout(() => exec(false), 180);
+      pendingActionSaves.set('teams', { timer, exec });
+    };
+
+    teamTbl.querySelectorAll('[data-team-name], [data-team-cnt]').forEach((inp) => {
+      inp.addEventListener('input', () => scheduleTeamsAutoSave(false));
+      inp.addEventListener('change', () => scheduleTeamsAutoSave(true));
+      inp.addEventListener('blur', () => {
+        const pending = pendingActionSaves.get('teams');
+        if (pending) { clearTimeout(pending.timer); pending.exec(false); }
+      });
+    });
     teamTbl.querySelectorAll('[data-del-team]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (appState.projects.length <= 1) return;
@@ -781,48 +927,7 @@
     });
 
     if (!appState.months.some((m) => m.id === editDaysMonthId)) editDaysMonthId = appState.months[0].id;
-    let mHtml = `<thead><tr><th>Mês</th><th class="num">Dias Úteis</th><th class="num">Fechamento</th><th class="num">Ações</th></tr></thead><tbody>`;
-    appState.months.forEach((m) => {
-      const sel = m.id === editDaysMonthId;
-      mHtml += `<tr style="${sel ? 'background:var(--vm-red-soft);' : ''}">
-        <td><strong>${m.name}</strong></td>
-        <td class="num"><span class="badge badge-blue">${m.days.length} dias</span></td>
-        <td class="num">Dia ${m.days[m.days.length - 1]}</td>
-        <td class="num">
-          <button type="button" class="btn btn-sm" data-edit-m="${m.id}">Editar Dias</button>
-          <button type="button" class="btn btn-sm btn-danger" data-del-m="${m.id}" ${appState.months.length <= 1 ? 'disabled' : ''}>Excluir</button>
-        </td>
-      </tr>`;
-    });
-    mHtml += '</tbody>';
-    const mTbl = document.getElementById('monthsListTable');
-    mTbl.innerHTML = mHtml;
-
-    mTbl.querySelectorAll('[data-edit-m]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        editDaysMonthId = btn.dataset.editM;
-        renderSetupView();
-      });
-    });
-    mTbl.querySelectorAll('[data-del-m]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (appState.months.length <= 1) return;
-        const mid = btn.dataset.delM;
-        const mObj = getMonthById(mid);
-        if (!confirm(`Excluir o mês "${mObj.name}" e todos os lançamentos dele do banco?`)) return;
-        try {
-          await api(`/api/months/${encodeURIComponent(mid)}`, { method: 'DELETE' });
-          await reloadStateFromServer();
-          if (activeMonthId === mid) activeMonthId = appState.months[0].id;
-          if (editDaysMonthId === mid) editDaysMonthId = appState.months[0].id;
-          if (ruleMonthId === mid) ruleMonthId = appState.months[0].id;
-          renderSetupView();
-          toast('Mês excluído.');
-        } catch (err) {
-          toast(err.message);
-        }
-      });
-    });
+    renderMonthsListTable();
 
     const em = getMonthById(editDaysMonthId);
     document.getElementById('editMonthDaysTitle').textContent = `Editar Dias Úteis — ${em.name}`;
@@ -1143,6 +1248,7 @@
   }
 
   async function switchView(view) {
+    await flushAllPendingSaves(false);
     currentView = view;
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
     document.getElementById(`view-${view}`).classList.add('active');
@@ -1282,9 +1388,12 @@
 
   document.getElementById('singleEntryForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    saveSingleDay(false);
+    flushAllPendingSaves(false);
   });
-  document.getElementById('btnSaveAndNext').addEventListener('click', () => saveSingleDay(true));
+  document.getElementById('btnNextDay').addEventListener('click', () => {
+    flushAllPendingSaves(false);
+    goToNextSingleDay();
+  });
 
   document.getElementById('btnClearDay').addEventListener('click', async () => {
     const month = getMonth();
@@ -1301,24 +1410,7 @@
     }
   });
 
-  // Setup Events
-  document.getElementById('btnSaveTeams').addEventListener('click', async () => {
-    const updates = [];
-    document.querySelectorAll('[data-team-name]').forEach((inp) => {
-      const id = inp.dataset.teamName;
-      const cntInp = document.querySelector(`[data-team-cnt="${id}"]`);
-      updates.push({ id, name: inp.value.trim(), team: Number(cntInp ? cntInp.value : 1) });
-    });
-    try {
-      await api('/api/teams', { method: 'PUT', body: JSON.stringify({ teams: updates }) });
-      await reloadStateFromServer();
-      renderSetupView();
-      toast('Equipes e quantidade de promotores salvos no banco!');
-    } catch (err) {
-      toast(err.message);
-    }
-  });
-
+  // Setup Events (100% Auto-Save on Teams, Month Days & Funnel Rules)
   document.getElementById('addTeamForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('nt_name').value.trim();
@@ -1382,35 +1474,98 @@
     }
   });
 
-  document.getElementById('btnSaveMonthDays').addEventListener('click', async () => {
+  function renderMonthsListTable() {
+    const tbl = document.getElementById('monthsListTable');
+    if (!tbl || !appState || !appState.months.length) return;
+    if (!appState.months.some((m) => m.id === editDaysMonthId)) editDaysMonthId = appState.months[0].id;
+    let mHtml = `<thead><tr><th>Mês</th><th class="num">Dias Úteis</th><th class="num">Fechamento</th><th class="num">Ações</th></tr></thead><tbody>`;
+    appState.months.forEach((m) => {
+      const sel = m.id === editDaysMonthId;
+      mHtml += `<tr style="${sel ? 'background:var(--vm-red-soft);' : ''}">
+        <td><strong>${m.name}</strong></td>
+        <td class="num"><span class="badge badge-blue">${m.days.length} dias</span></td>
+        <td class="num">Dia ${m.days[m.days.length - 1]}</td>
+        <td class="num">
+          <button type="button" class="btn btn-sm" data-edit-m="${m.id}">Editar Dias</button>
+          <button type="button" class="btn btn-sm btn-danger" data-del-m="${m.id}" ${appState.months.length <= 1 ? 'disabled' : ''}>Excluir</button>
+        </td>
+      </tr>`;
+    });
+    mHtml += '</tbody>';
+    tbl.innerHTML = mHtml;
+    tbl.querySelectorAll('[data-edit-m]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        editDaysMonthId = btn.dataset.editM;
+        renderSetupView();
+      });
+    });
+    tbl.querySelectorAll('[data-del-m]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (appState.months.length <= 1) return;
+        const mid = btn.dataset.delM;
+        const mObj = getMonthById(mid);
+        if (!confirm(`Excluir o mês "${mObj.name}" e todos os lançamentos dele do banco?`)) return;
+        try {
+          await api(`/api/months/${encodeURIComponent(mid)}`, { method: 'DELETE' });
+          await reloadStateFromServer();
+          if (activeMonthId === mid) activeMonthId = appState.months[0].id;
+          if (editDaysMonthId === mid) editDaysMonthId = appState.months[0].id;
+          if (ruleMonthId === mid) ruleMonthId = appState.months[0].id;
+          renderSetupView();
+          toast('Mês excluído.');
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+    });
+  }
+
+  async function autoSaveMonthDays(immediate = false) {
     const em = getMonthById(editDaysMonthId);
     const days = document.getElementById('em_days_csv').value.split(',').map((s) => Number(s.trim())).filter((n) => n >= 1 && n <= 31);
     const uniqueDays = Array.from(new Set(days)).sort((a, b) => a - b);
-    if (uniqueDays.length < 4) { toast('Informe pelo menos 4 dias úteis válidos.'); return; }
+    if (uniqueDays.length < 4) return;
     const wRaw = document.getElementById('em_weekly_csv').value.split(',').map((s) => Number(s.trim())).filter((n) => uniqueDays.includes(n));
     const n = uniqueDays.length;
     const wDays = wRaw.length === 4 ? wRaw : [uniqueDays[Math.floor((n - 1) * 0.22)], uniqueDays[Math.floor((n - 1) * 0.52)], uniqueDays[Math.floor((n - 1) * 0.8)], uniqueDays[n - 1]];
 
-    try {
-      await api(`/api/months/${encodeURIComponent(em.id)}/days`, {
-        method: 'POST',
-        body: JSON.stringify({ days: uniqueDays, dayWeekdays: uniqueDays.map(() => ''), weeklyDays: wDays })
-      });
-      await reloadStateFromServer();
-      renderSetupView();
-      toast(`Dias úteis de ${em.name} atualizados (${n} dias)!`);
-    } catch (err) {
-      toast(err.message);
-    }
-  });
+    const prev = pendingActionSaves.get('monthDays');
+    if (prev) clearTimeout(prev.timer);
+    setStatusPill('monthDaysAutoStatus', 'Salvando dias...', true);
+    const exec = async (keepalive = false) => {
+      pendingActionSaves.delete('monthDays');
+      try {
+        await api(`/api/months/${encodeURIComponent(em.id)}/days`, {
+          method: 'POST',
+          keepalive: Boolean(keepalive),
+          body: JSON.stringify({ days: uniqueDays, dayWeekdays: uniqueDays.map(() => ''), weeklyDays: wDays })
+        });
+        await reloadStateFromServer();
+        renderMonthsListTable();
+        setStatusPill('monthDaysAutoStatus', `Dias salvos (${n}d) às ${formatTimeNow()}`, false);
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+    if (immediate) return exec(false);
+    const timer = setTimeout(() => exec(false), 380);
+    pendingActionSaves.set('monthDays', { timer, exec });
+  }
+
+  document.getElementById('em_days_csv').addEventListener('input', () => autoSaveMonthDays(false));
+  document.getElementById('em_weekly_csv').addEventListener('input', () => autoSaveMonthDays(false));
+  document.getElementById('em_days_csv').addEventListener('change', () => autoSaveMonthDays(true));
+  document.getElementById('em_weekly_csv').addEventListener('change', () => autoSaveMonthDays(true));
 
   document.getElementById('btnQuickSet17').addEventListener('click', () => {
     document.getElementById('em_days_csv').value = Array.from({ length: 17 }, (_, i) => i + 1).join(', ');
     document.getElementById('em_weekly_csv').value = '4, 9, 13, 17';
+    autoSaveMonthDays(true);
   });
   document.getElementById('btnQuickSet20').addEventListener('click', () => {
     document.getElementById('em_days_csv').value = Array.from({ length: 20 }, (_, i) => i + 1).join(', ');
     document.getElementById('em_weekly_csv').value = '5, 10, 15, 20';
+    autoSaveMonthDays(true);
   });
 
   document.getElementById('ruleMonthSel').addEventListener('change', (e) => {
@@ -1418,28 +1573,45 @@
     renderSetupView();
   });
 
+  function scheduleRulesAutoSave(immediate = false) {
+    const rm = getMonthById(ruleMonthId);
+    const rules = readRulesFromForm();
+    const prev = pendingActionSaves.get('rules');
+    if (prev) clearTimeout(prev.timer);
+    setStatusPill('rulesAutoStatus', 'Salvando regra e Previstos (P)...', true);
+    const exec = async (keepalive = false) => {
+      pendingActionSaves.delete('rules');
+      try {
+        await api(`/api/months/${encodeURIComponent(rm.id)}/apply-rule`, {
+          method: 'POST',
+          keepalive: Boolean(keepalive),
+          body: JSON.stringify({ rules })
+        });
+        await reloadStateFromServer();
+        setStatusPill('rulesAutoStatus', `Salvo automaticamente às ${formatTimeNow()}`, false);
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+    if (immediate) return exec(false);
+    const timer = setTimeout(() => exec(false), 380);
+    pendingActionSaves.set('rules', { timer, exec });
+  }
+
   ['r_cad', 'r_mont', 'r_aprov_rate', 'r_desist', 'r_restr', 'r_cont', 'r_w1', 'r_w2', 'r_w3', 'r_w4'].forEach((id) => {
-    document.getElementById(id).addEventListener('input', () => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
       if (id === 'r_cont') document.getElementById('r_w4').value = document.getElementById('r_cont').value;
       if (id === 'r_w4') document.getElementById('r_cont').value = document.getElementById('r_w4').value;
       updateRulePreview();
+      scheduleRulesAutoSave(false);
     });
+    el.addEventListener('change', () => scheduleRulesAutoSave(true));
   });
 
-  document.getElementById('btnApplyFunnelRule').addEventListener('click', async () => {
-    const rm = getMonthById(ruleMonthId);
-    const rules = readRulesFromForm();
-    try {
-      await api(`/api/months/${encodeURIComponent(rm.id)}/apply-rule`, {
-        method: 'POST',
-        body: JSON.stringify({ rules })
-      });
-      await reloadStateFromServer();
-      renderSetupView();
-      toast(`Previstos (P) salvos no banco para todas as equipes em ${rm.name}!`);
-    } catch (err) {
-      toast(err.message);
-    }
+  document.getElementById('btnApplyFunnelRule').addEventListener('click', () => {
+    scheduleRulesAutoSave(true);
+    toast('Previstos (P) recalculados no SQLite!');
   });
 
   // History Tabs

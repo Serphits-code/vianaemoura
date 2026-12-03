@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoria do Sistema — Viana e Moura</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .audit-diff {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .audit-val-old {
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid #fecaca;
+      text-decoration: line-through;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .audit-val-new {
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid #a7f3d0;
+      font-weight: 800;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .audit-arrow {
+      color: var(--ink-500);
+      font-weight: 800;
+    }
+    .audit-meta {
+      font-size: 11px;
+      color: var(--ink-500);
+      display: block;
+      margin-top: 2px;
+    }
+    .audit-filter-grid {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .audit-filter-grid .field {
+      min-width: 145px;
+      flex: 1 1 160px;
+    }
+    .audit-filter-grid .field.field-search {
+      flex: 2 1 240px;
+    }
+    .audit-table th,
+    .audit-table td {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <header class="retrato-topbar no-print">
+    <div class="retrato-brand">
+      <img
+        src="https://vianaemoura.com.br/wp-content/themes/viana_moura/images/logo-viana-moura.svg"
+        onerror="this.onerror=null;this.src='/assets/logo-viana-moura.svg'"
+        alt="Viana e Moura Construções"
+        class="retrato-logo logo-white"
+      />
+      <div class="retrato-brand-txt">
+        <strong>Trilha de Auditoria — Central de Vendas</strong>
+        <span>Registro restrito de edições, criações, exclusões e acessos no banco SQLite</span>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <a href="/" class="btn">← Voltar ao Painel</a>
+      <button type="button" class="btn btn-gold" id="btnRefreshAudit">↻ Atualizar</button>
+      <button type="button" class="btn" id="btnExportAuditCsv">📥 Exportar CSV</button>
+    </div>
+  </header>
+
+  <main class="retrato-main">
+    <div class="grid-4" id="auditKpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-name">Total de Registros</span><span class="badge badge-gray">Histórico</span></div>
+        <div class="kpi-main" id="kpiTotal">—</div>
+        <div class="kpi-sub">Eventos acumulados na tabela de auditoria</div>
+      </div>
+      <div class="kpi-card sem-green">
+        <div class="kpi-top"><span class="kpi-name">Movimentações Hoje</span><span class="badge badge-green">UTC/Hoje</span></div>
+        <div class="kpi-main" id="kpiToday">—</div>
+        <div class="kpi-sub">Ações registradas na data atual</div>
+      </div>
+      <div class="kpi-card sem-amber">
+        <div class="kpi-top"><span class="kpi-name">Exibindo no Filtro</span><span class="badge badge-amber">Consulta</span></div>
+        <div class="kpi-main" id="kpiShown">—</div>
+        <div class="kpi-sub" id="kpiSyncSub">Carregando...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-name">Usuários Registrados</span><span class="badge badge-blue">Autores</span></div>
+        <div class="kpi-main" id="kpiActors">—</div>
+        <div class="kpi-sub">Usuários distintos com ações gravadas</div>
+      </div>
+    </div>
+
+    <div class="context-bar no-print">
+      <div class="audit-filter-grid">
+        <div class="field field-search">
+          <label for="fSearch">Buscar no log</label>
+          <input type="text" id="fSearch" placeholder="Mês, equipe, dia, campo, valor, usuário ou IP..." />
+        </div>
+        <div class="field">
+          <label for="fActor">Usuário</label>
+          <select id="fActor">
+            <option value="">Todos os usuários</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fAction">Ação</label>
+          <select id="fAction">
+            <option value="">Todas as ações</option>
+            <option value="EDITAR">EDITAR</option>
+            <option value="CRIAR">CRIAR</option>
+            <option value="EXCLUIR">EXCLUIR</option>
+            <option value="LOGIN">LOGIN</option>
+            <option value="LOGOUT">LOGOUT</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fEntity">Área / Tipo</label>
+          <select id="fEntity">
+            <option value="">Todas as áreas</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 0 120px; min-width:110px;">
+          <label for="fLimit">Limite</label>
+          <select id="fLimit">
+            <option value="100">100 últimos</option>
+            <option value="250" selected>250 últimos</option>
+            <option value="500">500 últimos</option>
+            <option value="1000">1000 últimos</option>
+          </select>
+        </div>
+        <button type="button" class="btn" id="btnClearFilters">Limpar Filtros</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Log Detalhado de Alterações</div>
+          <div class="card-sub">Ordenado da alteração mais recente para a mais antiga</div>
+        </div>
+        <span class="badge badge-gray" id="auditSyncBadge">Sincronizando...</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table audit-table">
+          <thead>
+            <tr>
+              <th>Data / Hora</th>
+              <th>Usuário</th>
+              <th>Ação</th>
+              <th>Área</th>
+              <th>O que foi alterado</th>
+              <th>Antes → Depois</th>
+              <th>Detalhes / IP</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--ink-500);">Carregando registros...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toastBox"></div>
+  <script src="/js/auditoria.js"></script>
+</body>
+</html>

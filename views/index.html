@@ -254,9 +254,9 @@
 
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-danger" id="btnClearDay">Limpar Realizado (R) deste Dia</button>
-                  <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn" id="btnSaveAndNext">Salvar e Próximo Dia →</button>
-                    <button type="submit" class="btn btn-emerald">✓ Salvar Dia no Banco</button>
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="save-status">✓ Cada campo salva automaticamente</span>
+                    <button type="button" class="btn btn-primary" id="btnNextDay">Próximo Dia →</button>
                   </div>
                 </div>
               </form>
@@ -272,9 +272,9 @@
             <div class="card-header">
               <div>
                 <div class="card-title">1. Cadastro de Equipes e Quantidade de Promotores</div>
-                <div class="card-sub">As equipes cadastradas aqui aparecem automaticamente nas abas de Lançamento Diário e nos Gráficos</div>
+                <div class="card-sub">Qualquer edição no nome ou quantidade de promotores salva automaticamente no banco SQLite</div>
               </div>
-              <button class="btn btn-emerald" id="btnSaveTeams">✓ Salvar Alterações nas Equipes</button>
+              <span class="save-status" id="teamsAutoStatus">✓ Salvamento automático ativo</span>
             </div>
 
             <div class="table-wrap">
@@ -373,10 +373,12 @@
                     <input type="text" id="em_weekly_csv" />
                   </div>
                 </div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" id="btnSaveMonthDays">✓ Salvar Dias e Marcos</button>
-                  <button type="button" class="btn btn-sm" id="btnQuickSet17">Usar 17 dias (1 a 17)</button>
-                  <button type="button" class="btn btn-sm" id="btnQuickSet20">Usar 20 dias (1 a 20)</button>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="btnQuickSet17">Usar 17 dias (1 a 17)</button>
+                    <button type="button" class="btn btn-sm" id="btnQuickSet20">Usar 20 dias (1 a 20)</button>
+                  </div>
+                  <span class="save-status" id="monthDaysAutoStatus">✓ Salva ao alterar</span>
                 </div>
               </div>
             </div>
@@ -447,8 +449,11 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <span style="font-size:12px; color:var(--ink-500);">Ao aplicar, todos os <strong>Realizados (R)</strong> já digitados são preservados — apenas a curva de <strong>Previstos (P)</strong> é recalculada.</span>
-              <button type="button" class="btn btn-emerald" id="btnApplyFunnelRule">⚡ Aplicar Regra e Gerar Previstos (P) do Mês</button>
+              <span style="font-size:12px; color:var(--ink-500);">Qualquer alteração nos números salva e recalcula automaticamente os <strong>Previstos (P)</strong> preservando todos os <strong>Realizados (R)</strong>.</span>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="save-status" id="rulesAutoStatus">✓ Salvamento automático ativo</span>
+                <button type="button" class="btn btn-sm" id="btnApplyFunnelRule">↻ Recalcular P Agora</button>
+              </div>
             </div>
           </div>
         </section>

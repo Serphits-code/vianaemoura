@@ -250,6 +250,23 @@ function createSchema(db) {
       des INTEGER NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      actor_username TEXT NOT NULL,
+      actor_display_name TEXT NOT NULL,
+      action TEXT NOT NULL,
+      entity_type TEXT NOT NULL,
+      entity_label TEXT NOT NULL,
+      old_value TEXT DEFAULT '',
+      new_value TEXT DEFAULT '',
+      details TEXT DEFAULT '',
+      ip_address TEXT DEFAULT ''
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_audit_created_at ON audit_logs (created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs (actor_username);
   `);
 }
 
@@ -258,6 +275,7 @@ function seedInitialData(db, forceReset = false) {
 
   if (forceReset) {
     db.exec(`
+      DELETE FROM audit_logs;
       DELETE FROM sessions;
       DELETE FROM users;
       DELETE FROM daily_planned;
@@ -490,6 +508,69 @@ function savePlannedForMonthProject(db, monthId, projectId, rows, updatedBy) {
   });
 }
 
+function appendAuditLog(db, entry) {
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO audit_logs (created_at, actor_username, actor_display_name, action, entity_type, entity_label, old_value, new_value, details, ip_address)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    now,
+    String(entry.actorUsername || 'Sistema'),
+    String(entry.actorDisplayName || entry.actorUsername || 'Sistema'),
+    String(entry.action || 'EDITAR'),
+    String(entry.entityType || 'Sistema'),
+    String(entry.entityLabel || ''),
+    entry.oldValue === null || entry.oldValue === undefined ? '' : String(entry.oldValue),
+    entry.newValue === null || entry.newValue === undefined ? '' : String(entry.newValue),
+    entry.details ? String(entry.details) : '',
+    entry.ipAddress ? String(entry.ipAddress) : ''
+  );
+}
+
+function queryAuditLogs(db, { search = '', actor = '', action = '', entityType = '', limit = 250 } = {}) {
+  const where = [];
+  const params = [];
+
+  if (actor) {
+    where.push('LOWER(actor_username) = LOWER(?)');
+    params.push(actor);
+  }
+  if (action) {
+    where.push('action = ?');
+    params.push(action);
+  }
+  if (entityType) {
+    where.push('entity_type = ?');
+    params.push(entityType);
+  }
+  if (search) {
+    const like = `%${search}%`;
+    where.push('(actor_username LIKE ? OR entity_type LIKE ? OR entity_label LIKE ? OR old_value LIKE ? OR new_value LIKE ? OR details LIKE ?)');
+    params.push(like, like, like, like, like, like);
+  }
+
+  const sqlWhere = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const safeLimit = Math.min(2000, Math.max(10, Number(limit || 250)));
+
+  const rows = db.prepare(`
+    SELECT id, created_at AS createdAt, actor_username AS actorUsername, actor_display_name AS actorDisplayName,
+           action, entity_type AS entityType, entity_label AS entityLabel,
+           old_value AS oldValue, new_value AS newValue, details, ip_address AS ipAddress
+    FROM audit_logs
+    ${sqlWhere}
+    ORDER BY id DESC
+    LIMIT ?
+  `).all(...params, safeLimit);
+
+  const totalCount = db.prepare('SELECT COUNT(*) AS c FROM audit_logs').get().c;
+  const todayPrefix = new Date().toISOString().slice(0, 10);
+  const todayCount = db.prepare('SELECT COUNT(*) AS c FROM audit_logs WHERE created_at LIKE ? AND action != ?').get(`${todayPrefix}%`, 'LOGIN').c;
+  const distinctActors = db.prepare('SELECT DISTINCT actor_username AS username FROM audit_logs ORDER BY actor_username ASC').all().map((r) => r.username);
+  const distinctEntities = db.prepare('SELECT DISTINCT entity_type AS entityType FROM audit_logs ORDER BY entity_type ASC').all().map((r) => r.entityType);
+
+  return { rows, totalCount, todayCount, distinctActors, distinctEntities };
+}
+
 module.exports = {
   DB_PATH,
   PLANNED_FIELDS,
@@ -502,5 +583,7 @@ module.exports = {
   computeTeamGoalsFromRule,
   generatePlannedRows,
   getFullState,
-  savePlannedForMonthProject
+  savePlannedForMonthProject,
+  appendAuditLog,
+  queryAuditLogs
 };

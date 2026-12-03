@@ -12,7 +12,9 @@ const {
   computeTeamGoalsFromRule,
   generatePlannedRows,
   getFullState,
-  savePlannedForMonthProject
+  savePlannedForMonthProject,
+  appendAuditLog,
+  queryAuditLogs
 } = require('./db');
 
 const PORT = Number(process.env.PORT || 3000);
@@ -153,6 +155,53 @@ function runTx(fn) {
   }
 }
 
+const FIELD_LABELS = {
+  cadastros: 'Cadastros',
+  montados: 'Montados',
+  avaliados: 'Avaliados',
+  aprovados: 'Aprovados',
+  reversao: 'Aprov. Reversão (20%)',
+  lotes: 'Lote Escolhido',
+  nato: 'Nato Digital (60%)',
+  contratados: 'Contratados',
+  condicionados: 'Condicionado',
+  reprovados: 'Reprovado',
+  desistentes: 'Desistentes',
+  obs: 'Observação do dia'
+};
+
+function describeScope(monthId, projectId) {
+  const mRow = db.prepare('SELECT name FROM months WHERE id = ?').get(monthId);
+  const mName = mRow ? mRow.name : monthId;
+  let tName = 'Consolidado Geral';
+  if (projectId !== 'geral') {
+    const tRow = db.prepare('SELECT name FROM teams WHERE id = ?').get(projectId);
+    tName = tRow ? `Equipe ${tRow.name}` : projectId;
+  }
+  return { mName, tName };
+}
+
+function getClientIp(req) {
+  const xf = req.headers['x-forwarded-for'];
+  if (xf) return String(xf).split(',')[0].trim();
+  return req.ip || '';
+}
+
+function logAudit(req, { actor, action, entityType, entityLabel, oldValue = '', newValue = '', details = '' }) {
+  const act = actor || req.user || { username: 'Sistema', displayName: 'Sistema' };
+  appendAuditLog(db, {
+    actorUsername: act.username,
+    actorDisplayName: act.displayName || act.username,
+    action,
+    entityType,
+    entityLabel,
+    oldValue,
+    newValue,
+    details,
+    ipAddress: getClientIp(req)
+  });
+}
+
 // ============================================================
 // HTML PAGE ROUTES & FAVICON
 // ============================================================
@@ -168,6 +217,12 @@ app.get('/login', (req, res) => {
 app.get('/retrato', (req, res) => {
   if (!hasValidRetratoAccess(req)) return res.redirect('/login');
   res.sendFile(path.join(__dirname, 'views', 'retrato.html'));
+});
+
+// Página oculta de auditoria (não aparece em nenhum menu; acessível apenas via URL direta)
+app.get('/auditoria', (req, res) => {
+  if (!getAuthUser(req)) return res.redirect('/login');
+  res.sendFile(path.join(__dirname, 'views', 'auditoria.html'));
 });
 
 app.get('/', (req, res) => {
@@ -210,6 +265,13 @@ app.post('/api/auth/login', (req, res) => {
     .run(token, user.id, now.toISOString(), expires.toISOString());
 
   setSessionCookie(req, res, token, ttlMs);
+  logAudit(req, {
+    actor: { username: user.username, displayName: user.display_name },
+    action: 'LOGIN',
+    entityType: 'Sessão',
+    entityLabel: `Acesso de ${user.username}`,
+    details: 'Login efetuado no painel'
+  });
   res.json({
     user: { id: user.id, username: user.username, displayName: user.display_name, role: user.role }
   });
@@ -219,6 +281,13 @@ app.post('/api/auth/logout', (req, res) => {
   const user = getAuthUser(req);
   if (user && user.token) {
     db.prepare('DELETE FROM sessions WHERE token = ?').run(user.token);
+    logAudit(req, {
+      actor: user,
+      action: 'LOGOUT',
+      entityType: 'Sessão',
+      entityLabel: `Saída de ${user.username}`,
+      details: 'Sessão encerrada'
+    });
   }
   clearSessionCookie(req, res);
   res.json({ ok: true });
@@ -243,10 +312,31 @@ app.get('/api/retrato/data', (req, res) => {
   });
 });
 
-app.post('/api/retrato/regenerate-key', requireAuth, (_req, res) => {
+app.post('/api/retrato/regenerate-key', requireAuth, (req, res) => {
   const newKey = crypto.randomBytes(12).toString('hex');
   db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('retrato_key', newKey);
+  logAudit(req, {
+    action: 'EDITAR',
+    entityType: 'Retrato',
+    entityLabel: 'Link de Apresentação (Retrato)',
+    newValue: 'Chave rotacionada',
+    details: 'Gerado novo link de acesso apenas visualização'
+  });
   res.json({ retratoKey: newKey });
+});
+
+// ============================================================
+// AUDIT LOG API (OCULTA — ACESSÍVEL VIA /auditoria)
+// ============================================================
+app.get('/api/audit', requireAuth, (req, res) => {
+  const result = queryAuditLogs(db, {
+    search: String(req.query.search || '').trim(),
+    actor: String(req.query.actor || '').trim(),
+    action: String(req.query.action || '').trim(),
+    entityType: String(req.query.entityType || '').trim(),
+    limit: req.query.limit
+  });
+  res.json(result);
 });
 
 // ============================================================
@@ -266,17 +356,22 @@ app.post('/api/entry/cell', requireAuth, (req, res) => {
   if (!monthId || !projectId || !Number.isInteger(d) || d < 1 || d > 31) {
     return res.status(400).json({ error: 'Parâmetros de dia/mês inválidos.' });
   }
-  const numVal = (value === null || value === undefined || value === '') ? null : Math.max(0, Math.round(Number(value)));
-  if (numVal !== null && Number.isNaN(numVal)) {
-    return res.status(400).json({ error: 'Valor numérico inválido.' });
-  }
 
   const now = new Date().toISOString();
+  const { mName, tName } = describeScope(monthId, projectId);
+  const fLabel = FIELD_LABELS[field] || field;
+
   if (pr === 'P') {
     if (!PLANNED_FIELDS.includes(field)) {
       return res.status(400).json({ error: 'Campo Previsto (P) inválido.' });
     }
+    const numVal = (value === null || value === undefined || value === '') ? null : Math.max(0, Math.round(Number(value)));
+    if (numVal !== null && Number.isNaN(numVal)) {
+      return res.status(400).json({ error: 'Valor numérico inválido.' });
+    }
     runTx(() => {
+      const prevRow = db.prepare(`SELECT ${field} AS prev FROM daily_planned WHERE month_id = ? AND project_id = ? AND day = ?`).get(monthId, projectId, d);
+      const oldVal = prevRow ? prevRow.prev : null;
       db.prepare(`
         INSERT INTO daily_planned (month_id, project_id, day, ${field}, updated_by, updated_at)
         VALUES (?, ?, ?, ?, ?, ?)
@@ -285,15 +380,58 @@ app.post('/api/entry/cell', requireAuth, (req, res) => {
           updated_by = excluded.updated_by,
           updated_at = excluded.updated_at
       `).run(monthId, projectId, d, numVal, req.user.username, now);
+
+      if (oldVal !== numVal) {
+        logAudit(req, {
+          action: oldVal === null ? 'CRIAR' : (numVal === null ? 'EXCLUIR' : 'EDITAR'),
+          entityType: 'Previsto P',
+          entityLabel: `${mName} · ${tName} · Dia ${String(d).padStart(2, '0')} · ${fLabel}`,
+          oldValue: oldVal === null ? 'vazio' : oldVal,
+          newValue: numVal === null ? 'vazio' : numVal
+        });
+      }
     });
     return res.json({ ok: true });
   }
 
   if (pr === 'R') {
+    if (field === 'obs') {
+      const obsVal = String(value || '').trim();
+      runTx(() => {
+        const prevRow = db.prepare('SELECT obs FROM daily_realized WHERE month_id = ? AND project_id = ? AND day = ?').get(monthId, projectId, d);
+        const oldObs = prevRow ? (prevRow.obs || '') : '';
+        db.prepare(`
+          INSERT INTO daily_realized (month_id, project_id, day, obs, updated_by, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(month_id, project_id, day) DO UPDATE SET
+            obs = excluded.obs,
+            updated_by = excluded.updated_by,
+            updated_at = excluded.updated_at
+        `).run(monthId, projectId, d, obsVal, req.user.username, now);
+
+        if (oldObs !== obsVal) {
+          logAudit(req, {
+            action: !oldObs ? 'CRIAR' : (!obsVal ? 'EXCLUIR' : 'EDITAR'),
+            entityType: 'Realizado R',
+            entityLabel: `${mName} · ${tName} · Dia ${String(d).padStart(2, '0')} · Observação`,
+            oldValue: oldObs || 'vazio',
+            newValue: obsVal || 'vazio'
+          });
+        }
+      });
+      return res.json({ ok: true });
+    }
+
     if (!METRIC_FIELDS.includes(field)) {
       return res.status(400).json({ error: 'Campo Realizado (R) inválido.' });
     }
+    const numVal = (value === null || value === undefined || value === '') ? null : Math.max(0, Math.round(Number(value)));
+    if (numVal !== null && Number.isNaN(numVal)) {
+      return res.status(400).json({ error: 'Valor numérico inválido.' });
+    }
     runTx(() => {
+      const prevRow = db.prepare(`SELECT ${field} AS prev FROM daily_realized WHERE month_id = ? AND project_id = ? AND day = ?`).get(monthId, projectId, d);
+      const oldVal = prevRow ? prevRow.prev : null;
       db.prepare(`
         INSERT INTO daily_realized (month_id, project_id, day, ${field}, updated_by, updated_at)
         VALUES (?, ?, ?, ?, ?, ?)
@@ -302,6 +440,16 @@ app.post('/api/entry/cell', requireAuth, (req, res) => {
           updated_by = excluded.updated_by,
           updated_at = excluded.updated_at
       `).run(monthId, projectId, d, numVal, req.user.username, now);
+
+      if (oldVal !== numVal) {
+        logAudit(req, {
+          action: oldVal === null ? 'CRIAR' : (numVal === null ? 'EXCLUIR' : 'EDITAR'),
+          entityType: 'Realizado R',
+          entityLabel: `${mName} · ${tName} · Dia ${String(d).padStart(2, '0')} · ${fLabel}`,
+          oldValue: oldVal === null ? 'vazio' : oldVal,
+          newValue: numVal === null ? 'vazio' : numVal
+        });
+      }
     });
     return res.json({ ok: true });
   }
@@ -327,8 +475,12 @@ app.post('/api/entry/day', requireAuth, (req, res) => {
     cleanR[f] = (v === null || v === undefined || v === '') ? null : Math.max(0, Math.round(Number(v)));
   });
   const obs = String(realized.obs || '').trim();
+  const { mName, tName } = describeScope(monthId, projectId);
 
   runTx(() => {
+    const oldP = db.prepare('SELECT * FROM daily_planned WHERE month_id = ? AND project_id = ? AND day = ?').get(monthId, projectId, d) || {};
+    const oldR = db.prepare('SELECT * FROM daily_realized WHERE month_id = ? AND project_id = ? AND day = ?').get(monthId, projectId, d) || {};
+
     db.prepare(`
       INSERT INTO daily_planned (month_id, project_id, day, cadastros, montados, avaliados, aprovados, lotes, contratados, updated_by, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -368,6 +520,27 @@ app.post('/api/entry/day', requireAuth, (req, res) => {
       cleanR.condicionados, cleanR.reprovados, cleanR.desistentes,
       obs, req.user.username, now
     );
+
+    const changes = [];
+    PLANNED_FIELDS.forEach((f) => {
+      const ov = oldP[f] ?? null;
+      if (ov !== cleanP[f]) changes.push(`${FIELD_LABELS[f]} (P): ${ov ?? 'vazio'}→${cleanP[f] ?? 'vazio'}`);
+    });
+    METRIC_FIELDS.forEach((f) => {
+      const ov = oldR[f] ?? null;
+      if (ov !== cleanR[f]) changes.push(`${FIELD_LABELS[f]} (R): ${ov ?? 'vazio'}→${cleanR[f] ?? 'vazio'}`);
+    });
+    if ((oldR.obs || '') !== obs) changes.push(`Obs: "${oldR.obs || ''}"→"${obs}"`);
+
+    if (changes.length > 0) {
+      logAudit(req, {
+        action: oldR.day ? 'EDITAR' : 'CRIAR',
+        entityType: 'Realizado R',
+        entityLabel: `${mName} · ${tName} · Dia ${String(d).padStart(2, '0')}`,
+        newValue: changes.slice(0, 4).join(' | '),
+        details: changes.join(' ; ')
+      });
+    }
   });
 
   res.json({ ok: true });
@@ -375,8 +548,20 @@ app.post('/api/entry/day', requireAuth, (req, res) => {
 
 app.delete('/api/entry/day', requireAuth, (req, res) => {
   const { monthId, projectId, day } = req.body || {};
+  const d = Number(day);
+  const { mName, tName } = describeScope(monthId, projectId);
+  const oldRow = db.prepare('SELECT * FROM daily_realized WHERE month_id = ? AND project_id = ? AND day = ?').get(monthId, projectId, d);
   db.prepare('DELETE FROM daily_realized WHERE month_id = ? AND project_id = ? AND day = ?')
-    .run(monthId, projectId, Number(day));
+    .run(monthId, projectId, d);
+  if (oldRow) {
+    logAudit(req, {
+      action: 'EXCLUIR',
+      entityType: 'Realizado R',
+      entityLabel: `${mName} · ${tName} · Dia ${String(d).padStart(2, '0')}`,
+      oldValue: `Mont:${oldRow.montados ?? 0}, Aval:${oldRow.avaliados ?? 0}, Aprov:${oldRow.aprovados ?? 0}, Cont:${oldRow.contratados ?? 0}`,
+      newValue: 'Dia limpo'
+    });
+  }
   res.json({ ok: true });
 });
 
@@ -431,6 +616,14 @@ app.post('/api/months', requireAuth, (req, res) => {
       const rows = generatePlannedRows(days, weeklyDays, goals[t.id]);
       savePlannedForMonthProject(db, id, t.id, rows, req.user.username);
     });
+
+    logAudit(req, {
+      action: 'CRIAR',
+      entityType: 'Mês',
+      entityLabel: `${String(name).trim()} (${id})`,
+      newValue: `${days.length} dias úteis · fechamento dia ${days[days.length - 1]}`,
+      details: `Marcos semanais: ${weeklyDays.join(', ')}`
+    });
   });
 
   res.json({ ok: true });
@@ -441,13 +634,33 @@ app.delete('/api/months/:id', requireAuth, (req, res) => {
   if (cnt <= 1) {
     return res.status(400).json({ error: 'Não é possível excluir o único mês existente.' });
   }
+  const m = db.prepare('SELECT name FROM months WHERE id = ?').get(req.params.id);
   db.prepare('DELETE FROM months WHERE id = ?').run(req.params.id);
+  if (m) {
+    logAudit(req, {
+      action: 'EXCLUIR',
+      entityType: 'Mês',
+      entityLabel: `${m.name} (${req.params.id})`,
+      oldValue: m.name,
+      newValue: 'Removido'
+    });
+  }
   res.json({ ok: true });
 });
 
 app.post('/api/months/:id/mode', requireAuth, (req, res) => {
+  const m = db.prepare('SELECT name, geral_mode FROM months WHERE id = ?').get(req.params.id);
   const gmode = req.body.geralMode === 'auto' ? 'auto' : 'direct';
   db.prepare('UPDATE months SET geral_mode = ? WHERE id = ?').run(gmode, req.params.id);
+  if (m && m.geral_mode !== gmode) {
+    logAudit(req, {
+      action: 'EDITAR',
+      entityType: 'Mês',
+      entityLabel: `${m.name} · Modo Consolidado`,
+      oldValue: m.geral_mode === 'auto' ? 'Soma Automática' : 'Edição Direta',
+      newValue: gmode === 'auto' ? 'Soma Automática' : 'Edição Direta'
+    });
+  }
   res.json({ ok: true });
 });
 
@@ -458,6 +671,8 @@ app.post('/api/months/:id/days', requireAuth, (req, res) => {
   if (!Array.isArray(days) || days.length < 4) {
     return res.status(400).json({ error: 'Informe pelo menos 4 dias úteis.' });
   }
+  const oldDays = JSON.parse(m.days_json);
+  const oldWeekly = JSON.parse(m.weekly_days_json);
   const rules = JSON.parse(m.rules_json);
   const teams = db.prepare('SELECT id, name, promotores AS team FROM teams ORDER BY sort_order ASC').all();
   const { goals, aprovTotal } = computeTeamGoalsFromRule(rules, teams);
@@ -489,6 +704,16 @@ app.post('/api/months/:id/days', requireAuth, (req, res) => {
       const rows = generatePlannedRows(days, weeklyDays, goals[t.id]);
       savePlannedForMonthProject(db, m.id, t.id, rows, req.user.username);
     });
+
+    if (JSON.stringify(oldDays) !== JSON.stringify(days) || JSON.stringify(oldWeekly) !== JSON.stringify(weeklyDays)) {
+      logAudit(req, {
+        action: 'EDITAR',
+        entityType: 'Mês',
+        entityLabel: `${m.name} · Dias Úteis e Marcos`,
+        oldValue: `${oldDays.length} dias (${oldWeekly.join(',')})`,
+        newValue: `${days.length} dias (${(weeklyDays || []).join(',')})`
+      });
+    }
   });
 
   res.json({ ok: true });
@@ -509,6 +734,13 @@ app.post('/api/months/:id/add-day', requireAuth, (req, res) => {
 
   db.prepare('UPDATE months SET days_json = ?, day_weekdays_json = ?, weekly_days_json = ?, deadline_day = ? WHERE id = ?')
     .run(JSON.stringify(days), JSON.stringify(dayWeekdays), JSON.stringify(weeklyDays), nextNum, m.id);
+  logAudit(req, {
+    action: 'EDITAR',
+    entityType: 'Mês',
+    entityLabel: `${m.name} · Adicionar Dia Útil`,
+    oldValue: `${days.length - 1} dias`,
+    newValue: `${days.length} dias (Dia ${nextNum})`
+  });
   res.json({ ok: true, addedDay: nextNum });
 });
 
@@ -516,9 +748,10 @@ app.post('/api/months/:id/apply-rule', requireAuth, (req, res) => {
   const m = db.prepare('SELECT * FROM months WHERE id = ?').get(req.params.id);
   if (!m) return res.status(404).json({ error: 'Mês não encontrado.' });
 
+  const oldRules = JSON.parse(m.rules_json);
   const days = JSON.parse(m.days_json);
   const weeklyDays = JSON.parse(m.weekly_days_json);
-  const rules = req.body.rules || JSON.parse(m.rules_json);
+  const rules = req.body.rules || oldRules;
   const teams = db.prepare('SELECT id, name, promotores AS team FROM teams ORDER BY sort_order ASC').all();
   const { goals, aprovTotal } = computeTeamGoalsFromRule(rules, teams);
 
@@ -541,6 +774,14 @@ app.post('/api/months/:id/apply-rule', requireAuth, (req, res) => {
       const rows = generatePlannedRows(days, weeklyDays, goals[t.id]);
       savePlannedForMonthProject(db, m.id, t.id, rows, req.user.username);
     });
+
+    logAudit(req, {
+      action: 'EDITAR',
+      entityType: 'Regra do Funil',
+      entityLabel: `${m.name} · Metas e Previstos (P)`,
+      oldValue: `Cad:${oldRules.cadastrosTotal} | Mont:${oldRules.montadosTotal} | Aprov:${oldRules.aprovRate}% | Cont:${oldRules.contratadosTotal}`,
+      newValue: `Cad:${rules.cadastrosTotal} | Mont:${rules.montadosTotal} | Aprov:${rules.aprovRate}% | Cont:${rules.contratadosTotal} (${(rules.weeklyCont || []).join('→')})`
+    });
   });
 
   res.json({ ok: true });
@@ -554,12 +795,24 @@ app.put('/api/teams', requireAuth, (req, res) => {
   if (!Array.isArray(updates) || updates.length === 0) {
     return res.status(400).json({ error: 'Nenhuma equipe informada.' });
   }
+  const getPrev = db.prepare('SELECT id, name, promotores FROM teams WHERE id = ?');
   const stmt = db.prepare('UPDATE teams SET name = ?, promotores = ? WHERE id = ?');
   runTx(() => {
     updates.forEach((t) => {
       const name = String(t.name || '').trim();
       const prom = Math.max(1, Math.round(Number(t.team || 1)));
-      if (t.id && name) stmt.run(name, prom, t.id);
+      if (!t.id || !name) return;
+      const old = getPrev.get(t.id);
+      stmt.run(name, prom, t.id);
+      if (old && (old.name !== name || old.promotores !== prom)) {
+        logAudit(req, {
+          action: 'EDITAR',
+          entityType: 'Equipe',
+          entityLabel: `Equipe ${name}`,
+          oldValue: `${old.name} (${old.promotores} promotores)`,
+          newValue: `${name} (${prom} promotores)`
+        });
+      }
     });
   });
   res.json({ ok: true });
@@ -586,6 +839,13 @@ app.post('/api/teams', requireAuth, (req, res) => {
       const rows = generatePlannedRows(days, weeklyDays, goals[id]);
       savePlannedForMonthProject(db, m.id, id, rows, req.user.username);
     });
+
+    logAudit(req, {
+      action: 'CRIAR',
+      entityType: 'Equipe',
+      entityLabel: `Equipe ${name}`,
+      newValue: `${name} (${promotores} promotores)`
+    });
   });
 
   res.json({ ok: true, id });
@@ -597,10 +857,20 @@ app.delete('/api/teams/:id', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Não é possível remover a última equipe.' });
   }
   const pid = req.params.id;
+  const old = db.prepare('SELECT name, promotores FROM teams WHERE id = ?').get(pid);
   runTx(() => {
     db.prepare('DELETE FROM teams WHERE id = ?').run(pid);
     db.prepare('DELETE FROM daily_planned WHERE project_id = ?').run(pid);
     db.prepare('DELETE FROM daily_realized WHERE project_id = ?').run(pid);
+    if (old) {
+      logAudit(req, {
+        action: 'EXCLUIR',
+        entityType: 'Equipe',
+        entityLabel: `Equipe ${old.name}`,
+        oldValue: `${old.name} (${old.promotores} promotores)`,
+        newValue: 'Removida'
+      });
+    }
   });
   res.json({ ok: true });
 });
@@ -636,6 +906,13 @@ app.post('/api/users', requireAuth, (req, res) => {
     VALUES (?, ?, ?, ?, ?, ?)
   `).run(username, displayName, role || 'Central de Vendas', hashPassword(password), now, now);
 
+  logAudit(req, {
+    action: 'CRIAR',
+    entityType: 'Usuário',
+    entityLabel: `Usuário ${username}`,
+    newValue: `${username} (${displayName} · ${role || 'Central de Vendas'})`
+  });
+
   res.json({ ok: true, id: info.lastInsertRowid });
 });
 
@@ -669,6 +946,14 @@ app.put('/api/users/:id', requireAuth, (req, res) => {
       .run(username, displayName, role, now, uid);
   }
 
+  logAudit(req, {
+    action: 'EDITAR',
+    entityType: 'Usuário',
+    entityLabel: `Usuário ${username}`,
+    oldValue: `${existing.username} (${existing.display_name} · ${existing.role})`,
+    newValue: `${username} (${displayName} · ${role})${password ? ' · Senha redefinida' : ''}`
+  });
+
   res.json({ ok: true });
 });
 
@@ -681,8 +966,19 @@ app.delete('/api/users/:id', requireAuth, (req, res) => {
   if (cnt <= 1) {
     return res.status(400).json({ error: 'Deve existir pelo menos 1 usuário cadastrado.' });
   }
+  const existing = db.prepare('SELECT username, display_name, role FROM users WHERE id = ?').get(uid);
   const info = db.prepare('DELETE FROM users WHERE id = ?').run(uid);
   if (info.changes === 0) return res.status(404).json({ error: 'Usuário não encontrado.' });
+
+  if (existing) {
+    logAudit(req, {
+      action: 'EXCLUIR',
+      entityType: 'Usuário',
+      entityLabel: `Usuário ${existing.username}`,
+      oldValue: `${existing.username} (${existing.display_name} · ${existing.role})`,
+      newValue: 'Removido'
+    });
+  }
   res.json({ ok: true });
 });
 
