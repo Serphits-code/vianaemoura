@@ -4,9 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Viana e Moura — Painel de Metas &amp; Indicadores</title>
+  <script>
+    try {
+      if (sessionStorage.getItem('vm_just_logged_in') === '1') {
+        document.documentElement.classList.add('vm-login-intro', 'vm-intro-lock');
+      }
+    } catch {}
+  </script>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
+  <!-- Splash animado exclusivo ao concluir login -->
+  <div id="loginSplashOverlay" class="login-splash" aria-hidden="true">
+    <div class="splash-stage">
+      <div class="splash-logo-wrap">
+        <img
+          src="https://vianaemoura.com.br/wp-content/themes/viana_moura/images/logo-viana-moura.svg"
+          onerror="this.onerror=null;this.src='/assets/logo-viana-moura.svg'"
+          alt="Viana e Moura Construções"
+          class="splash-logo-img"
+        />
+      </div>
+      <div class="splash-welcome" id="splashWelcomeText">
+        <span class="splash-welcome-label">Seja Bem-vindo(a),</span>
+        <strong class="splash-welcome-name" id="splashWelcomeName"></strong>
+        <span class="splash-accent-bar"></span>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Sidebar com cores Viana e Moura e logo em branco -->
     <aside class="sidebar">

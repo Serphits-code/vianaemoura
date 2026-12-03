@@ -1110,6 +1110,205 @@ table.excel-entry-table tr.row-divider td {
   .grid-main, .grid-3, .grid-2 { grid-template-columns: 1fr; }
 }
 
+/* ============================================================
+   LOGIN WELCOME SPLASH & STAGGERED DASHBOARD REVEAL
+   ============================================================ */
+.login-splash {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #faf6f1 62%, #f1e7dc 100%);
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+html.vm-login-intro .login-splash {
+  display: flex;
+}
+
+.login-splash.is-fading {
+  opacity: 0;
+  transform: scale(1.025);
+  pointer-events: none;
+}
+
+.splash-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.splash-logo-wrap {
+  opacity: 0;
+  transform: translateY(24px) scale(0.55);
+  will-change: transform, opacity;
+  animation: splashLogoSequence 1.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-logo-img {
+  width: min(295px, 68vw);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 28px rgba(143, 31, 36, 0.10));
+}
+
+.splash-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translateY(16px);
+  will-change: transform, opacity;
+  animation: splashWelcomeIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.splash-welcome-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vm-red);
+}
+
+.splash-welcome-name {
+  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #cf8a0e;
+  background: linear-gradient(120deg, var(--vm-red) 0%, #c8621c 45%, var(--vm-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.splash-accent-bar {
+  display: block;
+  width: 72px;
+  height: 3.5px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vm-red) 0%, var(--vm-gold) 100%);
+  transform-origin: center;
+  transform: scaleX(0);
+  animation: splashBarGrow 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.88s forwards;
+}
+
+@keyframes splashLogoSequence {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.55);
+  }
+  48% {
+    opacity: 1;
+    transform: translateY(24px) scale(1.03);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(24px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-10px) scale(0.95);
+  }
+}
+
+@keyframes splashWelcomeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashBarGrow {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* Pre-reveal lock while splash is playing */
+html.vm-intro-lock .sidebar {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+html.vm-intro-lock #mainNav .nav-btn {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+html.vm-intro-lock .sidebar-footer {
+  opacity: 0;
+  transform: translateY(12px);
+}
+html.vm-intro-lock .header-bar {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+html.vm-intro-lock #view-dashboard .anim-build-item {
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+}
+
+/* Rapid staggered reveal after splash fades */
+html.vm-reveal-active .sidebar {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.vm-reveal-active #mainNav .nav-btn {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, color 0.15s ease;
+  transition-delay: calc(50ms + var(--nav-i, 0) * 42ms), calc(50ms + var(--nav-i, 0) * 42ms), 0ms, 0ms;
+}
+html.vm-reveal-active .sidebar-footer {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.26s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.26s;
+}
+html.vm-reveal-active .header-bar {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+html.vm-reveal-active #view-dashboard .anim-build-item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(90ms + var(--stagger-i, 0) * 42ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo-wrap, .splash-welcome, .splash-accent-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html.vm-intro-lock .sidebar,
+  html.vm-intro-lock #mainNav .nav-btn,
+  html.vm-intro-lock .sidebar-footer,
+  html.vm-intro-lock .header-bar,
+  html.vm-intro-lock #view-dashboard .anim-build-item,
+  html.vm-reveal-active .sidebar,
+  html.vm-reveal-active #mainNav .nav-btn,
+  html.vm-reveal-active .sidebar-footer,
+  html.vm-reveal-active .header-bar,
+  html.vm-reveal-active #view-dashboard .anim-build-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* Print / PDF */
 @page { size: A4 landscape; margin: 8mm; }
 @media print {

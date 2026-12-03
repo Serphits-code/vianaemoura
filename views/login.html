@@ -87,6 +87,12 @@
             btn.innerHTML = defaultBtnHtml;
             return;
           }
+          try {
+            sessionStorage.setItem('vm_just_logged_in', '1');
+            if (data && data.user) {
+              sessionStorage.setItem('vm_login_user_name', data.user.displayName || data.user.username || '');
+            }
+          } catch {}
           window.location.href = '/';
         } catch {
           errEl.textContent = 'Falha de conexão com o servidor. Tente novamente.';

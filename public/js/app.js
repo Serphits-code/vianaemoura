@@ -1902,6 +1902,105 @@
     }
   });
 
+  // ============================================================
+  // LOGIN SPLASH & RAPID STAGGERED DASHBOARD ENTRANCE
+  // ============================================================
+  function prepareDashboardStaggerTargets() {
+    document.querySelectorAll('#mainNav .nav-btn').forEach((btn, idx) => {
+      btn.style.setProperty('--nav-i', String(idx));
+    });
+
+    const dash = document.getElementById('view-dashboard');
+    if (!dash) return [];
+    const targets = [];
+    const pushIf = (node) => {
+      if (node && node.style.display !== 'none') targets.push(node);
+    };
+
+    pushIf(dash.querySelector('.context-bar'));
+    pushIf(document.getElementById('dashBanner'));
+    const alertsEl = document.getElementById('dashAlerts');
+    if (alertsEl && alertsEl.children.length > 0) pushIf(alertsEl);
+    dash.querySelectorAll('#dashKpis > .kpi-card').forEach(pushIf);
+    dash.querySelectorAll('.grid-main > .card').forEach(pushIf);
+    pushIf(document.getElementById('dashEsteiraCard'));
+    const dailySvg = document.getElementById('svgDailyChart');
+    if (dailySvg) pushIf(dailySvg.closest('.card'));
+    pushIf(document.getElementById('teamComparisonCard'));
+    dash.querySelectorAll('#dashQuality > .card').forEach(pushIf);
+    pushIf(document.getElementById('creditSplitCard'));
+
+    targets.forEach((node, idx) => {
+      node.classList.add('anim-build-item');
+      node.style.setProperty('--stagger-i', String(idx));
+    });
+    return targets;
+  }
+
+  async function bootApp() {
+    const rootEl = document.documentElement;
+    const isLoginIntro = rootEl.classList.contains('vm-login-intro');
+    let cachedName = '';
+    try {
+      cachedName = sessionStorage.getItem('vm_login_user_name') || '';
+      sessionStorage.removeItem('vm_just_logged_in');
+      sessionStorage.removeItem('vm_login_user_name');
+    } catch {}
+
+    if (!isLoginIntro) {
+      await switchView('dashboard');
+      return;
+    }
+
+    const overlay = document.getElementById('loginSplashOverlay');
+    const welcomeNameEl = document.getElementById('splashWelcomeName');
+    if (welcomeNameEl && cachedName) welcomeNameEl.textContent = cachedName;
+
+    const startedAt = performance.now();
+    let introFinished = false;
+    let dataReady = false;
+    let staggeredTargets = [];
+
+    const finishIntro = () => {
+      if (introFinished) return;
+      introFinished = true;
+      if (overlay) overlay.classList.add('is-fading');
+      void rootEl.offsetWidth;
+      rootEl.classList.remove('vm-intro-lock');
+      rootEl.classList.add('vm-reveal-active');
+
+      setTimeout(() => {
+        rootEl.classList.remove('vm-login-intro');
+      }, 380);
+
+      setTimeout(() => {
+        rootEl.classList.remove('vm-reveal-active');
+        staggeredTargets.forEach((node) => {
+          node.classList.remove('anim-build-item');
+          node.style.removeProperty('--stagger-i');
+        });
+        document.querySelectorAll('#mainNav .nav-btn').forEach((btn) => btn.style.removeProperty('--nav-i'));
+      }, 1350);
+    };
+
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        if (dataReady) finishIntro();
+      });
+    }
+
+    await switchView('dashboard');
+    dataReady = true;
+    if (welcomeNameEl && !welcomeNameEl.textContent && currentUser) {
+      welcomeNameEl.textContent = currentUser.displayName || currentUser.username || '';
+    }
+    staggeredTargets = prepareDashboardStaggerTargets();
+
+    const elapsed = performance.now() - startedAt;
+    const holdRemaining = Math.max(0, 1620 - elapsed);
+    setTimeout(finishIntro, holdRemaining);
+  }
+
   // Boot
-  switchView('dashboard');
+  bootApp();
 })();
