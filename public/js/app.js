@@ -69,14 +69,14 @@
     const el = document.getElementById('entrySaveStatus');
     if (!el) return;
     if (saving) {
-      el.textContent = '⏳ Salvando no SQLite...';
+      el.innerHTML = `${window.iconSvg('loader', 'ico-sm ico-spin')} Salvando no SQLite...`;
       return;
     }
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ss = String(now.getSeconds()).padStart(2, '0');
-    el.textContent = `✓ Salvo no banco às ${hh}:${mm}:${ss}`;
+    el.innerHTML = `${window.iconSvg('check', 'ico-sm')} Salvo no banco às ${hh}:${mm}:${ss}`;
   }
 
   function getMonthById(id) {
@@ -108,14 +108,14 @@
 
   function updateHeaderMeta(view) {
     const titles = {
-      dashboard: ['📊 Gráficos & Painel Gerencial', 'Leitura executiva automática: funil, curva diária P×R, comparativo de equipes e diagnóstico de crédito'],
-      entry: ['✏️ Lançamento Diário (Grade Excel)', 'Preencha Previstos (P) e Realizados (R) por equipe e por dia útil diretamente no banco SQLite'],
-      setup: ['👥 Equipes, Meses & Regra do Funil', 'Cadastre equipes e promotores, crie meses com dias úteis e gere os Previstos (P)'],
-      history: ['📈 Histórico Mensal (Referência Caruá)', '17 meses fechados de histórico real para calibrar metas e expectativas'],
-      users: ['👤 Usuários & Link do Retrato', 'Crie, edite logins/senhas ou remova usuários com acesso ao sistema']
+      dashboard: ['chart', 'Gráficos & Painel Gerencial', 'Leitura executiva automática: funil, curva diária P×R, comparativo de equipes e diagnóstico de crédito'],
+      entry: ['edit', 'Lançamento Diário (Grade Excel)', 'Preencha Previstos (P) e Realizados (R) por equipe e por dia útil diretamente no banco SQLite'],
+      setup: ['users', 'Equipes, Meses & Regra do Funil', 'Cadastre equipes e promotores, crie meses com dias úteis e gere os Previstos (P)'],
+      history: ['trending', 'Histórico Mensal (Referência Caruá)', '17 meses fechados de histórico real para calibrar metas e expectativas'],
+      users: ['user', 'Usuários & Link do Retrato', 'Crie, edite logins/senhas ou remova usuários com acesso ao sistema']
     };
-    const [t, s] = titles[view] || titles.dashboard;
-    document.getElementById('headerPageTitle').textContent = t;
+    const [ic, t, s] = titles[view] || titles.dashboard;
+    document.getElementById('headerPageTitle').innerHTML = `${window.iconSvg(ic, 'ico-lg')} ${t}`;
     document.getElementById('headerPageSub').textContent = s;
   }
 
@@ -268,7 +268,7 @@
     if (v.montados > v.avaliados) warns.push(`Existem <strong>${v.montados - v.avaliados} dossiês montados</strong> aguardando avaliação no último dia lançado.`);
     if (v.nato > v.lotes) warns.push(`Atenção: <strong>Nato Digital (${v.nato})</strong> está maior que <strong>Lote Escolhido (${v.lotes})</strong>.`);
     document.getElementById('entryValidation').innerHTML = warns.length
-      ? `<div class="alert-inline alert-amber" style="margin-bottom:10px;">⚠️ ${warns.join(' · ')}</div>`
+      ? `<div class="alert-inline alert-amber" style="margin-bottom:10px;">${window.iconSvg('alert', 'ico-sm')} ${warns.join(' · ')}</div>`
       : '';
   }
 
@@ -284,7 +284,9 @@
   function setStatusPill(id, text, busy = false) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = busy ? `⏳ ${text}` : `✓ ${text}`;
+    el.innerHTML = busy
+      ? `${window.iconSvg('loader', 'ico-sm ico-spin')} ${text}`
+      : `${window.iconSvg('check', 'ico-sm')} ${text}`;
   }
 
   async function sendCellPayload(payload, keepalive = false) {
@@ -698,7 +700,7 @@
     if (rVals.montados > rVals.avaliados) warns.push(`Ficarão <strong>${rVals.montados - rVals.avaliados} dossiês montados</strong> aguardando avaliação.`);
     if (rVals.nato > rVals.lotes) warns.push(`<strong>Nato Digital (${rVals.nato})</strong> está maior que <strong>Lote Escolhido (${rVals.lotes})</strong>.`);
     document.getElementById('entryValidation').innerHTML = warns.length
-      ? `<div class="alert-inline alert-amber" style="margin-bottom:10px;">⚠️ ${warns.join(' · ')}</div>`
+      ? `<div class="alert-inline alert-amber" style="margin-bottom:10px;">${window.iconSvg('alert', 'ico-sm')} ${warns.join(' · ')}</div>`
       : '';
 
     const setSt = (k, html) => { const el = document.getElementById(`sst_${k}`); if (el) el.innerHTML = html; };
@@ -994,7 +996,7 @@
     const res = computeDaysFromCreateForm();
     const box = document.getElementById('nmPreviewBox');
     if (res.days.length < 4) {
-      box.innerHTML = '⚠️ Informe datas válidas para gerar pelo menos 4 dias úteis.';
+      box.innerHTML = `${window.iconSvg('alert', 'ico-sm')} Informe datas válidas para gerar pelo menos 4 dias úteis.`;
       return;
     }
     box.innerHTML = `Serão criados <strong>${res.days.length} dias úteis</strong> (${res.days[0]} até ${res.days[res.days.length - 1]}) · Marcos semanais nos dias: <strong>${res.weeklyDays.join(', ')}</strong>.`;
@@ -1181,7 +1183,7 @@
         <td><span class="badge badge-gray">${u.role}</span></td>
         <td>${dtStr}</td>
         <td class="num">
-          <button type="button" class="btn btn-sm" data-edit-user="${u.id}">✏️ Editar</button>
+          <button type="button" class="btn btn-sm" data-edit-user="${u.id}">${window.iconSvg('edit', 'ico-sm')} Editar</button>
           <button type="button" class="btn btn-sm btn-danger" data-del-user="${u.id}" ${isMe || usersList.length <= 1 ? 'disabled' : ''}>Remover</button>
         </td>
       </tr>`;

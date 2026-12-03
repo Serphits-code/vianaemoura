@@ -37,4 +37,4 @@ Aponte o domínio para o IP da VPS e faça proxy reverso para `http://127.0.0.1:
 
 ## Usuários Iniciais Cadastrados
 - `Maria`, `Allexia`, `Romario`, `Larissa`, `Eva`, `Berg`, `Aylla`, `William`, `Daniela`
-- Gerenciamento completo (criar, editar senha/login e remover) disponível na aba **👤 Usuários** após o login.
+- Gerenciamento completo (criar, editar senha/login e remover) disponível na aba **Usuários** após o login.

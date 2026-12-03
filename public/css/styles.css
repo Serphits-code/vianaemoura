@@ -318,9 +318,33 @@ body {
 }
 
 .header-title-wrap { display: flex; flex-direction: column; gap: 1px; }
-.header-title-wrap h2 { font-size: 16.5px; font-weight: 800; color: var(--ink-900); line-height: 1.2; }
+.header-title-wrap h2 { display: inline-flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 800; color: var(--ink-900); line-height: 1.2; }
 .header-title-wrap span { font-size: 12px; color: var(--ink-500); }
 .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ico-lg { width: 18px; height: 18px; }
+.ico-sm { width: 13px; height: 13px; }
+@keyframes icoSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ico-spin { animation: icoSpin 0.9s linear infinite; }
+
+.dot-ind {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
 
 /* Inputs & Buttons */
 select, input[type="text"], input[type="number"], input[type="password"] {
@@ -479,6 +503,9 @@ select:focus, input:focus {
 }
 
 .seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: none;
   background: transparent;
   color: var(--ink-500);
@@ -874,6 +901,7 @@ table.excel-entry-table tr.row-divider td {
   line-height: 1.45;
   border: 1px solid transparent;
 }
+.alert-inline .ico { vertical-align: -3px; margin-right: 6px; }
 .alert-amber { background: var(--vm-gold-soft); border-color: #f5d896; color: #7c4a03; }
 .alert-red { background: var(--vm-red-soft); border-color: #f7c5c7; color: var(--vm-red-dark); }
 .alert-emerald { background: var(--emerald-soft); border-color: #a7f3d0; color: #065f46; }

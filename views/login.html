@@ -50,23 +50,25 @@
         </div>
 
         <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="padding:11px 16px; font-size:14px; margin-top:4px;">
-          Entrar no Painel →
+          Entrar no Painel <i data-icon="arrowRight"></i>
         </button>
       </form>
     </section>
   </main>
 
+  <script src="/js/icons.js"></script>
   <script>
     (function () {
       const form = document.getElementById('loginForm');
       const errEl = document.getElementById('loginError');
       const btn = document.getElementById('btnLoginSubmit');
+      const defaultBtnHtml = `Entrar no Painel ${window.iconSvg('arrowRight')}`;
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         errEl.classList.remove('show');
         btn.disabled = true;
-        btn.textContent = 'Entrando...';
+        btn.innerHTML = `${window.iconSvg('loader', 'ico-spin')} Entrando...`;
 
         try {
           const res = await fetch('/api/auth/login', {
@@ -82,7 +84,7 @@
             errEl.textContent = data.error || 'Login ou senha inválidos.';
             errEl.classList.add('show');
             btn.disabled = false;
-            btn.textContent = 'Entrar no Painel →';
+            btn.innerHTML = defaultBtnHtml;
             return;
           }
           window.location.href = '/';
@@ -90,7 +92,7 @@
           errEl.textContent = 'Falha de conexão com o servidor. Tente novamente.';
           errEl.classList.add('show');
           btn.disabled = false;
-          btn.textContent = 'Entrar no Painel →';
+          btn.innerHTML = defaultBtnHtml;
         }
       });
     })();

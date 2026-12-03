@@ -435,17 +435,18 @@
           ? `Atualizado até <strong>Dia ${String(snap.lastDay).padStart(2, '0')}</strong> (Dia útil ${elapsedDays} de ${totalDays}) · Faltam <strong>${remainDays} dias úteis</strong> para o fechamento (Dia ${lastDayLabel})`
           : `Mês configurado com <strong>${totalDays} dias úteis</strong> até o fechamento (Dia ${lastDayLabel})`}</p>
       </div>
-      <div class="status-pill ${bannerState.cls}">● ${bannerState.txt}</div>
+      <div class="status-pill ${bannerState.cls}"><span class="dot-ind"></span> ${bannerState.txt}</div>
     `;
 
+    const ic = (n) => (typeof window !== 'undefined' && window.iconSvg ? window.iconSvg(n, 'ico-sm') : '');
     const alerts = [];
     const filaAval = Math.max(0, v.montados - v.avaliados);
     if (filaAval >= 3) {
-      alerts.push(`<div class="alert-inline alert-red"><strong>⚠️ Fila de Avaliação Parada:</strong> Existem <strong>${filaAval} dossiês montados</strong> aguardando avaliação de crédito (${v.montados} montados vs. ${v.avaliados} avaliados).</div>`);
+      alerts.push(`<div class="alert-inline alert-red">${ic('alert')}<strong>Fila de Avaliação Parada:</strong> Existem <strong>${filaAval} dossiês montados</strong> aguardando avaliação de crédito (${v.montados} montados vs. ${v.avaliados} avaliados).</div>`);
     }
     const filaLote = Math.max(0, v.aprovados - v.lotes);
     if (filaLote >= 3) {
-      alerts.push(`<div class="alert-inline alert-amber"><strong>🏠 Aprovados sem Lote:</strong> Há <strong>${filaLote} clientes aprovados</strong> sem escolha de casa/lote — risco de desistência se demorar.</div>`);
+      alerts.push(`<div class="alert-inline alert-amber">${ic('home')}<strong>Aprovados sem Lote:</strong> Há <strong>${filaLote} clientes aprovados</strong> sem escolha de casa/lote — risco de desistência se demorar.</div>`);
     }
     el.alerts.innerHTML = alerts.join('');
 
@@ -638,9 +639,9 @@
         <div class="split-seg" style="width:${pR}%; background:#B93136;" title="Reprovados: ${v.reprovados}"></div>
       `;
       el.creditLegend.innerHTML = `
-        <span><strong style="color:#059669;">● Aprovados:</strong> ${v.aprovados} (${fmtDec(pA)}%)</span>
-        <span><strong style="color:#B97D10;">● Condicionados:</strong> ${v.condicionados} (${fmtDec(pC)}%)</span>
-        <span><strong style="color:#B93136;">● Reprovados:</strong> ${v.reprovados} (${fmtDec(pR)}%)</span>
+        <span><strong style="color:#059669; display:inline-flex; align-items:center; gap:5px;"><span class="dot-ind"></span> Aprovados:</strong> ${v.aprovados} (${fmtDec(pA)}%)</span>
+        <span><strong style="color:#B97D10; display:inline-flex; align-items:center; gap:5px;"><span class="dot-ind"></span> Condicionados:</strong> ${v.condicionados} (${fmtDec(pC)}%)</span>
+        <span><strong style="color:#B93136; display:inline-flex; align-items:center; gap:5px;"><span class="dot-ind"></span> Reprovados:</strong> ${v.reprovados} (${fmtDec(pR)}%)</span>
       `;
     } else {
       el.creditTrack.innerHTML = `<div class="split-seg" style="width:100%; background:#ede9e4;"></div>`;

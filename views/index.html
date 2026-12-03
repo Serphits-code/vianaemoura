@@ -22,11 +22,11 @@
         </div>
 
         <nav class="nav-group" id="mainNav">
-          <button class="nav-btn active" data-view="dashboard">📊 Gráficos &amp; Painel</button>
-          <button class="nav-btn" data-view="entry">✏️ Lançamento Diário</button>
-          <button class="nav-btn" data-view="setup">👥 Equipes &amp; Meses</button>
-          <button class="nav-btn" data-view="history">📈 Histórico Mensal</button>
-          <button class="nav-btn" data-view="users">👤 Usuários</button>
+          <button class="nav-btn active" data-view="dashboard"><i data-icon="chart"></i> Gráficos &amp; Painel</button>
+          <button class="nav-btn" data-view="entry"><i data-icon="edit"></i> Lançamento Diário</button>
+          <button class="nav-btn" data-view="setup"><i data-icon="users"></i> Equipes &amp; Meses</button>
+          <button class="nav-btn" data-view="history"><i data-icon="trending"></i> Histórico Mensal</button>
+          <button class="nav-btn" data-view="users"><i data-icon="user"></i> Usuários</button>
         </nav>
       </div>
 
@@ -50,12 +50,12 @@
       <!-- Top Header Bar -->
       <header class="header-bar">
         <div class="header-title-wrap">
-          <h2 id="headerPageTitle">📊 Gráficos &amp; Painel Gerencial</h2>
+          <h2 id="headerPageTitle"><i data-icon="chart" data-icon-class="ico-lg"></i> Gráficos &amp; Painel Gerencial</h2>
           <span id="headerPageSub">Leitura executiva automática: funil, curva diária P×R, comparativo de equipes e diagnóstico de crédito</span>
         </div>
 
         <div class="header-actions">
-          <button class="btn" id="btnPrintPdf">📄 Exportar PDF</button>
+          <button class="btn" id="btnPrintPdf"><i data-icon="fileText"></i> Exportar PDF</button>
         </div>
       </header>
 
@@ -76,8 +76,8 @@
               <div class="team-pills" id="dashTeamPills"></div>
             </div>
             <div class="context-right">
-              <button type="button" class="btn btn-sm" id="btnCopyRetratoLink" title="Copiar link de apresentação (apenas visualização)">🔗 Copiar Link</button>
-              <a href="/retrato" target="_blank" rel="noopener noreferrer" class="btn btn-gold" id="btnOpenRetrato">🖼️ Visualizar Retrato ↗</a>
+              <button type="button" class="btn btn-sm" id="btnCopyRetratoLink" title="Copiar link de apresentação (apenas visualização)"><i data-icon="link" data-icon-class="ico-sm"></i> Copiar Link</button>
+              <a href="/retrato" target="_blank" rel="noopener noreferrer" class="btn btn-gold" id="btnOpenRetrato"><i data-icon="presentation"></i> Visualizar Retrato <i data-icon="externalLink" data-icon-class="ico-sm"></i></a>
             </div>
           </div>
 
@@ -176,10 +176,10 @@
               <div class="team-pills" id="entryTeamPills"></div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="save-status" id="entrySaveStatus">✓ Banco SQLite sincronizado</span>
+              <span class="save-status" id="entrySaveStatus"><i data-icon="check" data-icon-class="ico-sm"></i> Banco SQLite sincronizado</span>
               <div class="seg-tabs" id="entryLayoutSwitch">
-                <button class="seg-tab active" data-layout="grid">📊 Grade do Mês (= Excel)</button>
-                <button class="seg-tab" data-layout="single">📝 Dia Único (+ Obs)</button>
+                <button class="seg-tab active" data-layout="grid"><i data-icon="table" data-icon-class="ico-sm"></i> Grade do Mês (= Excel)</button>
+                <button class="seg-tab" data-layout="single"><i data-icon="clipboard" data-icon-class="ico-sm"></i> Dia Único (+ Obs)</button>
               </div>
             </div>
           </div>
@@ -194,12 +194,12 @@
                 <div id="geralModeBox" style="display:none;">
                   <div class="seg-tabs" id="geralModeSwitch">
                     <button class="seg-tab" data-gmode="auto">Σ Soma Automática das Equipes</button>
-                    <button class="seg-tab" data-gmode="direct">✏️ Edição Direta no Geral</button>
+                    <button class="seg-tab" data-gmode="direct"><i data-icon="edit" data-icon-class="ico-sm"></i> Edição Direta no Geral</button>
                   </div>
                 </div>
-                <button class="btn btn-sm" id="btnRecalcTeamP">⚡ Recalcular Previstos (P)</button>
+                <button class="btn btn-sm" id="btnRecalcTeamP"><i data-icon="zap" data-icon-class="ico-sm"></i> Recalcular Previstos (P)</button>
                 <button class="btn btn-sm" id="btnQuickAddDay">+1 Dia Útil</button>
-                <button class="btn btn-sm btn-emerald" id="btnEntryExportCsv">📥 Excel (.csv)</button>
+                <button class="btn btn-sm btn-emerald" id="btnEntryExportCsv"><i data-icon="download" data-icon-class="ico-sm"></i> Excel (.csv)</button>
               </div>
             </div>
 
@@ -212,7 +212,7 @@
                 <table class="excel-grid" id="excelGridTable"></table>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:11.5px; color:var(--ink-500);">
-                <span>💡 <strong>Dica:</strong> digite direto nas células de <strong>P</strong> (Previsto) ou <strong>R</strong> (Realizado). Use <code>Tab</code> ou <code>Enter</code> para avançar para o próximo dia.</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;"><i data-icon="info" data-icon-class="ico-sm"></i> <span><strong>Dica:</strong> digite direto nas células de <strong>P</strong> (Previsto) ou <strong>R</strong> (Realizado). Use <code>Tab</code> ou <code>Enter</code> para avançar para o próximo dia.</span></span>
                 <span>Marcos semanais em verde escuro (S1, S2, S3) e fechamento em vermelho Viana e Moura (FIM).</span>
               </div>
             </div>
@@ -255,8 +255,8 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-danger" id="btnClearDay">Limpar Realizado (R) deste Dia</button>
                   <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="save-status">✓ Cada campo salva automaticamente</span>
-                    <button type="button" class="btn btn-primary" id="btnNextDay">Próximo Dia →</button>
+                    <span class="save-status"><i data-icon="check" data-icon-class="ico-sm"></i> Cada campo salva automaticamente</span>
+                    <button type="button" class="btn btn-primary" id="btnNextDay">Próximo Dia <i data-icon="arrowRight" data-icon-class="ico-sm"></i></button>
                   </div>
                 </div>
               </form>
@@ -274,7 +274,7 @@
                 <div class="card-title">1. Cadastro de Equipes e Quantidade de Promotores</div>
                 <div class="card-sub">Qualquer edição no nome ou quantidade de promotores salva automaticamente no banco SQLite</div>
               </div>
-              <span class="save-status" id="teamsAutoStatus">✓ Salvamento automático ativo</span>
+              <span class="save-status" id="teamsAutoStatus"><i data-icon="check" data-icon-class="ico-sm"></i> Salvamento automático ativo</span>
             </div>
 
             <div class="table-wrap">
@@ -378,7 +378,7 @@
                     <button type="button" class="btn btn-sm" id="btnQuickSet17">Usar 17 dias (1 a 17)</button>
                     <button type="button" class="btn btn-sm" id="btnQuickSet20">Usar 20 dias (1 a 20)</button>
                   </div>
-                  <span class="save-status" id="monthDaysAutoStatus">✓ Salva ao alterar</span>
+                  <span class="save-status" id="monthDaysAutoStatus"><i data-icon="check" data-icon-class="ico-sm"></i> Salva ao alterar</span>
                 </div>
               </div>
             </div>
@@ -451,8 +451,8 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <span style="font-size:12px; color:var(--ink-500);">Qualquer alteração nos números salva e recalcula automaticamente os <strong>Previstos (P)</strong> preservando todos os <strong>Realizados (R)</strong>.</span>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <span class="save-status" id="rulesAutoStatus">✓ Salvamento automático ativo</span>
-                <button type="button" class="btn btn-sm" id="btnApplyFunnelRule">↻ Recalcular P Agora</button>
+                <span class="save-status" id="rulesAutoStatus"><i data-icon="check" data-icon-class="ico-sm"></i> Salvamento automático ativo</span>
+                <button type="button" class="btn btn-sm" id="btnApplyFunnelRule"><i data-icon="refresh" data-icon-class="ico-sm"></i> Recalcular P Agora</button>
               </div>
             </div>
           </div>
@@ -517,8 +517,8 @@
                 <div class="card-sub">Compartilhe este link para exibir apenas os gráficos dinâmicos sem permitir edições</div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" id="btnRegenRetratoKey">🔄 Gerar Novo Link</button>
-                <button type="button" class="btn btn-sm btn-gold" id="btnCopyRetratoUrl2">🔗 Copiar Link</button>
+                <button type="button" class="btn btn-sm" id="btnRegenRetratoKey"><i data-icon="refresh" data-icon-class="ico-sm"></i> Gerar Novo Link</button>
+                <button type="button" class="btn btn-sm btn-gold" id="btnCopyRetratoUrl2"><i data-icon="link" data-icon-class="ico-sm"></i> Copiar Link</button>
               </div>
             </div>
             <input type="text" id="retratoShareUrlInput" readonly style="width:100%; background:#faf8f6; font-weight:600;" />
@@ -561,7 +561,7 @@
 
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button type="button" class="btn" id="btnCancelUserModal">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="btnSaveUser">✓ Salvar Usuário</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveUser"><i data-icon="check" data-icon-class="ico-sm"></i> Salvar Usuário</button>
         </div>
       </form>
     </div>
@@ -570,6 +570,7 @@
   <div id="tooltip" class="tooltip"></div>
   <div id="toast" class="toast"></div>
 
+  <script src="/js/icons.js"></script>
   <script src="/js/charts.js"></script>
   <script src="/js/app.js"></script>
 </body>
