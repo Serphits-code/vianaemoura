@@ -24,6 +24,7 @@
         <nav class="nav-group" id="mainNav">
           <button class="nav-btn active" data-view="dashboard"><i data-icon="chart"></i> Gráficos &amp; Painel</button>
           <button class="nav-btn" data-view="entry"><i data-icon="edit"></i> Lançamento Diário</button>
+          <button class="nav-btn" data-view="esteira"><i data-icon="layers"></i> Esteira de Contratação</button>
           <button class="nav-btn" data-view="setup"><i data-icon="users"></i> Equipes &amp; Meses</button>
           <button class="nav-btn" data-view="history"><i data-icon="trending"></i> Histórico Mensal</button>
           <button class="nav-btn" data-view="users"><i data-icon="user"></i> Usuários</button>
@@ -107,6 +108,8 @@
               <div class="pace-list" id="dashPace"></div>
             </div>
           </div>
+
+          <div class="card" id="dashEsteiraCard"></div>
 
           <!-- Gráfico 1: Curva Diária P x R -->
           <div class="card">
@@ -261,6 +264,44 @@
                 </div>
               </form>
             </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2B: ESTEIRA DE CONTRATAÇÃO (STATUS POR MÊS)
+             ============================================================ -->
+        <section class="view-panel" id="view-esteira">
+          <div class="context-bar">
+            <div class="context-left">
+              <div class="inline-field">
+                <label for="esteiraMonthSel">Mês:</label>
+                <select id="esteiraMonthSel"></select>
+              </div>
+              <span class="badge badge-info">Pós-Escolha de Lote · Caixa D+2</span>
+            </div>
+            <div class="context-right">
+              <span class="save-status" id="esteiraAutoStatus"><i data-icon="check" data-icon-class="ico-sm"></i> Salvamento automático ativo</span>
+            </div>
+          </div>
+
+          <div class="grid-4" id="esteiraSummaryKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Lançamento de Status da Esteira — <span id="esteiraMonthTitle">Mês</span></div>
+                <div class="card-sub">Digite apenas a quantidade atual em cada etapa referente ao mês selecionado — todo campo salva automaticamente no SQLite e aparece nos KPIs do Painel e Retrato</div>
+              </div>
+            </div>
+
+            <div class="grid-3" id="esteiraInputsGrid"></div>
+
+            <div class="split-bar-track" id="esteiraLiveTrack" style="margin:18px 0 8px;"></div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--ink-500);" id="esteiraLiveLegend"></div>
+          </div>
+
+          <div class="formula-box">
+            <strong>Fluxo da Esteira:</strong> Após a escolha do lote/casa, o processo sobe para a imobiliária (<strong>Para Enquadrar</strong>). Ao ser enviado à Caixa, passa a <strong>Enquadrado</strong> (prazo médio <strong>D+2</strong> para retorno). Se estiver tudo certo, vira <strong>Conforme</strong> e segue para assinatura (<strong>Contratado</strong>). Se travar antes do envio por erro de preenchimento fica em <strong>Pendente para Enquadrar</strong>; se retornar da Caixa com exigência, fica em <strong>Inconforme</strong> até reenvio.
           </div>
         </section>
 

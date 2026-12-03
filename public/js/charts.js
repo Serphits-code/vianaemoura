@@ -8,6 +8,15 @@
     'lotes', 'nato', 'contratados', 'condicionados', 'reprovados', 'desistentes'
   ];
 
+  const ESTEIRA_STEPS = [
+    { key: 'paraEnquadrar', label: 'Para Enquadrar', tag: 'Imobiliária', desc: 'Escolha subiu para imobiliária; aguardando envio à Caixa.', color: '#64748b', badgeCls: 'badge-gray' },
+    { key: 'enquadrado', label: 'Enquadrado', tag: 'Caixa D+2', desc: 'Enviado ao sistema Caixa; prazo médio de D+2 para conformidade.', color: '#0284c7', badgeCls: 'badge-info' },
+    { key: 'conforme', label: 'Conforme', tag: 'Liberado', desc: 'Conformidade emitida; contrato pronto para rodar e assinar.', color: '#E4A123', badgeCls: 'badge-amber' },
+    { key: 'pendente', label: 'Pendente para Enquadrar', tag: 'Pendência', desc: 'Devolvido antes de enquadrar (ex.: erro de assinatura na escolha).', color: '#d97706', badgeCls: 'badge-amber' },
+    { key: 'inconforme', label: 'Inconforme', tag: 'Devolvido', desc: 'Retornou da Caixa com pendência; requer correção e reenvio.', color: '#B93136', badgeCls: 'badge-red' },
+    { key: 'contratado', label: 'Contratado', tag: 'Assinado', desc: 'Contrato efetivamente assinado com a Caixa.', color: '#059669', badgeCls: 'badge-green' }
+  ];
+
   function fmtNum(n) { return Math.round(Number(n || 0)).toLocaleString('pt-BR'); }
   function fmtDec(n) { return Number(n || 0).toFixed(1).replace('.', ','); }
 
@@ -398,6 +407,61 @@
     }
   }
 
+  function renderEsteiraKpiCard(container, month, lotesRef = 0) {
+    if (!container || !month) return;
+    const est = month.esteira || {};
+    const vals = ESTEIRA_STEPS.map((s) => Math.max(0, Number(est[s.key] || 0)));
+    const total = vals.reduce((a, b) => a + b, 0);
+    const travados = Math.max(0, Number(est.pendente || 0)) + Math.max(0, Number(est.inconforme || 0));
+    const emTransito = Math.max(0, Number(est.paraEnquadrar || 0)) + Math.max(0, Number(est.enquadrado || 0)) + Math.max(0, Number(est.conforme || 0));
+
+    const cardsHtml = ESTEIRA_STEPS.map((s, idx) => {
+      const val = vals[idx];
+      const pct = total > 0 ? (val / total) * 100 : 0;
+      return `
+        <div class="esteira-kpi-tile" style="border-top-color:${s.color};">
+          <div class="kpi-top">
+            <span class="esteira-kpi-title">${s.label}</span>
+            <span class="badge ${s.badgeCls}">${s.tag}</span>
+          </div>
+          <div class="esteira-kpi-val">${fmtNum(val)}</div>
+          <div class="esteira-kpi-sub">${total > 0 ? `${fmtDec(pct)}% da esteira` : 'Sem registros ainda'}</div>
+        </div>
+      `;
+    }).join('');
+
+    const barHtml = total > 0
+      ? ESTEIRA_STEPS.map((s, idx) => {
+          const pct = (vals[idx] / total) * 100;
+          return pct > 0 ? `<div class="split-seg" style="width:${pct}%; background:${s.color};" title="${s.label}: ${vals[idx]} (${fmtDec(pct)}%)"></div>` : '';
+        }).join('')
+      : '<div class="split-seg" style="width:100%; background:#ede9e4;"></div>';
+
+    const diffLotesText = lotesRef > 0
+      ? `Lotes escolhidos na visão ativa: <strong>${fmtNum(lotesRef)}</strong> · Em andamento: <strong>${fmtNum(emTransito)}</strong> · Travados (Pendente + Inconforme): <strong>${fmtNum(travados)}</strong>`
+      : `Processos em andamento (Para Enquadrar + Enquadrado + Conforme): <strong>${fmtNum(emTransito)}</strong> · Travados: <strong>${fmtNum(travados)}</strong>`;
+
+    container.innerHTML = `
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <div class="card-title">Esteira de Contratação — ${month.name}</div>
+          <div class="card-sub">Status pós-escolha de lote junto à imobiliária e Caixa (prazo médio de conformidade: D+2)</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge badge-gray">Total: ${fmtNum(total)}</span>
+          <span class="badge badge-amber">Conforme: ${fmtNum(est.conforme || 0)}</span>
+          <span class="badge ${travados > 0 ? 'badge-red' : 'badge-green'}">Travados: ${fmtNum(travados)}</span>
+        </div>
+      </div>
+      <div class="grid-6">${cardsHtml}</div>
+      <div class="split-bar-track" style="margin:12px 0 6px;">${barHtml}</div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:11.5px; color:var(--ink-500);">
+        <span>${diffLotesText}</span>
+        <span>${est.updatedAt ? `Atualizado por ${est.updatedBy || 'Sistema'} em ${new Date(est.updatedAt).toLocaleString('pt-BR')}` : 'Preencha na aba Esteira de Contratação'}</span>
+      </div>
+    `;
+  }
+
   function renderExecutiveDashboard({ state, month, projectId, dailyMetric, teamMetric, el, tip, onSelectTeam }) {
     const planned = getEffectivePlannedCurve(state, month, projectId);
     const goals = getFinalGoalsFromPlanned(state, month, projectId);
@@ -585,6 +649,10 @@
 
     renderDailyChartSvg(el.svgDaily, el.dailyTitle, month, planned, snap, dailyMetric, tip);
 
+    if (el.esteiraBox) {
+      renderEsteiraKpiCard(el.esteiraBox, month, v.lotes);
+    }
+
     if (projectId === 'geral') {
       el.teamCompCard.style.display = 'block';
       renderTeamComparisonSection({
@@ -652,6 +720,7 @@
   global.VMCharts = {
     PLANNED_FIELDS,
     METRIC_FIELDS,
+    ESTEIRA_STEPS,
     fmtNum,
     fmtDec,
     svgEl,
@@ -662,6 +731,7 @@
     getRawRealizedMap,
     getLatestSnapshot,
     createTooltipHelper,
+    renderEsteiraKpiCard,
     renderExecutiveDashboard
   };
 })(window);

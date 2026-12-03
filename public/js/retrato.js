@@ -65,6 +65,7 @@
         funnel: document.getElementById('dashFunnel'),
         paceSubtitle: document.getElementById('paceSubtitle'),
         pace: document.getElementById('dashPace'),
+        esteiraBox: document.getElementById('dashEsteiraCard'),
         svgDaily: document.getElementById('svgDailyChart'),
         dailyTitle: document.getElementById('dailyChartTitle'),
         teamCompCard: document.getElementById('teamComparisonCard'),

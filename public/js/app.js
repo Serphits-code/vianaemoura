@@ -5,6 +5,7 @@
   const {
     PLANNED_FIELDS,
     METRIC_FIELDS,
+    ESTEIRA_STEPS,
     fmtNum,
     fmtDec,
     svgEl,
@@ -110,6 +111,7 @@
     const titles = {
       dashboard: ['chart', 'Gráficos & Painel Gerencial', 'Leitura executiva automática: funil, curva diária P×R, comparativo de equipes e diagnóstico de crédito'],
       entry: ['edit', 'Lançamento Diário (Grade Excel)', 'Preencha Previstos (P) e Realizados (R) por equipe e por dia útil diretamente no banco SQLite'],
+      esteira: ['layers', 'Esteira de Contratação', 'Controle mensal pós-escolha de lote junto à imobiliária e Caixa (conformidade D+2)'],
       setup: ['users', 'Equipes, Meses & Regra do Funil', 'Cadastre equipes e promotores, crie meses com dias úteis e gere os Previstos (P)'],
       history: ['trending', 'Histórico Mensal (Referência Caruá)', '17 meses fechados de histórico real para calibrar metas e expectativas'],
       users: ['user', 'Usuários & Link do Retrato', 'Crie, edite logins/senhas ou remova usuários com acesso ao sistema']
@@ -172,6 +174,7 @@
         funnel: document.getElementById('dashFunnel'),
         paceSubtitle: document.getElementById('paceSubtitle'),
         pace: document.getElementById('dashPace'),
+        esteiraBox: document.getElementById('dashEsteiraCard'),
         svgDaily: document.getElementById('svgDailyChart'),
         dailyTitle: document.getElementById('dailyChartTitle'),
         teamCompCard: document.getElementById('teamComparisonCard'),
@@ -355,7 +358,8 @@
     });
 
     if (!useKeepalive) {
-      await Promise.all([...cellPromises, ...actPromises]);
+      const inFlightEst = Array.from(esteiraSaveState.values()).map((s) => s.inFlight).filter(Boolean);
+      await Promise.all([...cellPromises, ...actPromises, ...inFlightEst]);
     }
   }
 
@@ -822,6 +826,220 @@
     return { goals, aprovTotal };
   }
 
+  // ============================================================
+  // VIEW 2B: ESTEIRA DE CONTRATAÇÃO (STATUS POR MÊS COM AUTO-SAVE)
+  // ============================================================
+  function ensureEsteiraSlot(month) {
+    if (!month.esteira) {
+      month.esteira = {
+        paraEnquadrar: 0,
+        enquadrado: 0,
+        conforme: 0,
+        pendente: 0,
+        inconforme: 0,
+        contratado: 0,
+        updatedBy: null,
+        updatedAt: null
+      };
+    }
+    return month.esteira;
+  }
+
+  function updateEsteiraLiveUI(month) {
+    const est = ensureEsteiraSlot(month);
+    const vals = ESTEIRA_STEPS.map((s) => Math.max(0, Number(est[s.key] || 0)));
+    const total = vals.reduce((a, b) => a + b, 0);
+    const emTransito = Math.max(0, Number(est.paraEnquadrar || 0)) + Math.max(0, Number(est.enquadrado || 0));
+    const prontoAssinar = Math.max(0, Number(est.conforme || 0));
+    const travados = Math.max(0, Number(est.pendente || 0)) + Math.max(0, Number(est.inconforme || 0));
+    const geralSnap = getLatestSnapshot(appState, month, 'geral');
+    const lotesMes = geralSnap.values.lotes || 0;
+
+    ESTEIRA_STEPS.forEach((s, idx) => {
+      const pctEl = document.getElementById(`est_pct_${s.key}`);
+      if (pctEl) pctEl.textContent = total > 0 ? `${fmtDec((vals[idx] / total) * 100)}% do total` : '0,0% do total';
+    });
+
+    const summaryEl = document.getElementById('esteiraSummaryKpis');
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-name">Total na Esteira</span><span class="badge badge-gray">${month.name}</span></div>
+          <div class="kpi-big"><strong class="kpi-num">${fmtNum(total)}</strong><span class="kpi-meta">processos</span></div>
+          <div class="kpi-foot">Referência Lote Escolhido (Geral R): <strong>${fmtNum(lotesMes)}</strong></div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#0284c7;">
+          <div class="kpi-top"><span class="kpi-name">Em Enquadramento</span><span class="badge badge-info">Imob. + D+2</span></div>
+          <div class="kpi-big"><strong class="kpi-num">${fmtNum(emTransito)}</strong><span class="kpi-meta">${fmtNum(est.paraEnquadrar || 0)} para enq. + ${fmtNum(est.enquadrado || 0)} enq.</span></div>
+          <div class="kpi-foot">Previsão de retorno em até D+2 após envio à Caixa</div>
+        </div>
+        <div class="kpi-card sem-amber">
+          <div class="kpi-top"><span class="kpi-name">Conforme + Contratado</span><span class="badge badge-green">Avanço</span></div>
+          <div class="kpi-big"><strong class="kpi-num">${fmtNum(prontoAssinar + (est.contratado || 0))}</strong><span class="kpi-meta">${fmtNum(prontoAssinar)} conf. + ${fmtNum(est.contratado || 0)} contr.</span></div>
+          <div class="kpi-foot">Processos liberados ou já assinados na Caixa</div>
+        </div>
+        <div class="kpi-card sem-red">
+          <div class="kpi-top"><span class="kpi-name">Travados / Devolvidos</span><span class="badge ${travados > 0 ? 'badge-red' : 'badge-green'}">Atenção</span></div>
+          <div class="kpi-big"><strong class="kpi-num">${fmtNum(travados)}</strong><span class="kpi-meta">${fmtNum(est.pendente || 0)} pend. + ${fmtNum(est.inconforme || 0)} inconf.</span></div>
+          <div class="kpi-foot">Requer ajuste documental ou reenvio ao sistema</div>
+        </div>
+      `;
+    }
+
+    const trackEl = document.getElementById('esteiraLiveTrack');
+    if (trackEl) {
+      trackEl.innerHTML = total > 0
+        ? ESTEIRA_STEPS.map((s, idx) => {
+            const pct = (vals[idx] / total) * 100;
+            return pct > 0 ? `<div class="split-seg" style="width:${pct}%; background:${s.color};" title="${s.label}: ${vals[idx]} (${fmtDec(pct)}%)"></div>` : '';
+          }).join('')
+        : '<div class="split-seg" style="width:100%; background:#ede9e4;"></div>';
+    }
+
+    const legEl = document.getElementById('esteiraLiveLegend');
+    if (legEl) {
+      legEl.innerHTML = ESTEIRA_STEPS.map((s, idx) =>
+        `<span style="display:inline-flex; align-items:center; gap:5px;"><span class="dot-ind" style="background:${s.color};"></span><strong>${s.label}:</strong> ${fmtNum(vals[idx])}</span>`
+      ).join('');
+    }
+  }
+
+  const esteiraSaveState = new Map();
+
+  function buildEsteiraPayload(month) {
+    const est = ensureEsteiraSlot(month);
+    const payload = {};
+    ESTEIRA_STEPS.forEach((s) => {
+      payload[s.key] = Math.max(0, Math.round(Number(est[s.key] || 0)));
+    });
+    return payload;
+  }
+
+  function scheduleEsteiraAutoSave(month, immediate = false) {
+    const monthId = month.id;
+    let st = esteiraSaveState.get(monthId);
+    if (!st) {
+      st = { inFlight: null, dirty: false, lastSavedJson: '' };
+      esteiraSaveState.set(monthId, st);
+    }
+
+    const saveKey = `esteira_${monthId}`;
+    const prev = pendingActionSaves.get(saveKey);
+    if (prev) clearTimeout(prev.timer);
+    setStatusPill('esteiraAutoStatus', 'Salvando esteira no SQLite...', true);
+
+    const exec = async (keepalive = false) => {
+      pendingActionSaves.delete(saveKey);
+      if (keepalive) {
+        const bodyJson = JSON.stringify(buildEsteiraPayload(month));
+        fetch(`/api/esteira/${encodeURIComponent(monthId)}`, {
+          method: 'PUT',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyJson
+        }).catch(() => {});
+        return;
+      }
+
+      if (st.inFlight) {
+        st.dirty = true;
+        return st.inFlight;
+      }
+
+      st.inFlight = (async () => {
+        try {
+          do {
+            st.dirty = false;
+            const bodyJson = JSON.stringify(buildEsteiraPayload(month));
+            if (bodyJson === st.lastSavedJson) {
+              setStatusPill('esteiraAutoStatus', `Salvo automaticamente às ${formatTimeNow()}`, false);
+              continue;
+            }
+            const res = await api(`/api/esteira/${encodeURIComponent(monthId)}`, {
+              method: 'PUT',
+              body: bodyJson
+            });
+            st.lastSavedJson = bodyJson;
+            if (res && res.esteira) {
+              month.esteira.updatedBy = res.esteira.updatedBy;
+              month.esteira.updatedAt = res.esteira.updatedAt;
+            }
+          } while (st.dirty);
+          setStatusPill('esteiraAutoStatus', `Salvo automaticamente às ${formatTimeNow()}`, false);
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          st.inFlight = null;
+        }
+      })();
+      return st.inFlight;
+    };
+
+    if (immediate) return exec(false);
+    const timer = setTimeout(() => exec(false), 120);
+    pendingActionSaves.set(saveKey, { timer, exec });
+  }
+
+  function renderEsteiraView() {
+    if (!appState || !appState.months.length) return;
+    if (!appState.months.some((m) => m.id === activeMonthId)) activeMonthId = appState.months[0].id;
+    const month = getMonth();
+    const est = ensureEsteiraSlot(month);
+
+    renderMonthSelect('esteiraMonthSel', activeMonthId);
+    const titleEl = document.getElementById('esteiraMonthTitle');
+    if (titleEl) titleEl.textContent = month.name;
+
+    const grid = document.getElementById('esteiraInputsGrid');
+    grid.innerHTML = ESTEIRA_STEPS.map((s) => `
+      <div class="esteira-input-card" style="border-top-color:${s.color};">
+        <div class="kpi-top">
+          <strong style="font-size:14px; color:var(--ink-900);">${s.label}</strong>
+          <span class="badge ${s.badgeCls}">${s.tag}</span>
+        </div>
+        <input
+          type="number"
+          min="0"
+          step="1"
+          class="esteira-num-input"
+          id="est_inp_${s.key}"
+          data-esteira-key="${s.key}"
+          value="${Math.max(0, Number(est[s.key] || 0))}"
+        />
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <small id="est_pct_${s.key}" style="font-weight:700; color:var(--ink-700);">0,0% do total</small>
+        </div>
+        <div style="font-size:11.5px; color:var(--ink-500); line-height:1.35;">${s.desc}</div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('[data-esteira-key]').forEach((inp) => {
+      const key = inp.dataset.esteiraKey;
+      const sync = (immediate) => {
+        const raw = inp.value.trim();
+        const num = raw === '' ? 0 : Math.max(0, Math.round(Number(raw) || 0));
+        est[key] = num;
+        updateEsteiraLiveUI(month);
+        scheduleEsteiraAutoSave(month, immediate);
+      };
+      inp.addEventListener('input', () => sync(false));
+      inp.addEventListener('change', () => sync(true));
+      inp.addEventListener('blur', () => {
+        if (inp.value.trim() === '') inp.value = '0';
+        sync(true);
+      });
+    });
+
+    if (est.updatedAt) {
+      const dt = new Date(est.updatedAt).toLocaleString('pt-BR');
+      setStatusPill('esteiraAutoStatus', `Última atualização: ${est.updatedBy || 'Sistema'} (${dt})`, false);
+    } else {
+      setStatusPill('esteiraAutoStatus', 'Salvamento automático ativo', false);
+    }
+
+    updateEsteiraLiveUI(month);
+  }
+
   function renderSetupView() {
     const totalP = appState.projects.reduce((a, b) => a + Number(b.team || 0), 0);
     const curM = getMonth();
@@ -1266,6 +1484,7 @@
 
     if (view === 'dashboard') renderDashboard();
     if (view === 'entry') renderEntryView();
+    if (view === 'esteira') renderEsteiraView();
     if (view === 'setup') renderSetupView();
     if (view === 'history') renderHistoryView();
     if (view === 'users') await loadUsersView();
@@ -1321,6 +1540,13 @@
     const m = getMonth();
     singleDay = m.days[0];
     renderEntryView();
+  });
+
+  // Esteira Month Selector
+  document.getElementById('esteiraMonthSel').addEventListener('change', async (e) => {
+    await flushAllPendingSaves(false);
+    activeMonthId = e.target.value;
+    renderEsteiraView();
   });
 
   document.querySelectorAll('#entryLayoutSwitch .seg-tab').forEach((btn) => {

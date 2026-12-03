@@ -4,6 +4,7 @@ const express = require('express');
 const {
   PLANNED_FIELDS,
   METRIC_FIELDS,
+  ESTEIRA_FIELDS,
   openDb,
   initAndSeed,
   checkpointDb,
@@ -785,6 +786,74 @@ app.post('/api/months/:id/apply-rule', requireAuth, (req, res) => {
   });
 
   res.json({ ok: true });
+});
+
+// ============================================================
+// ESTEIRA DE CONTRATAÇÃO API (STATUS POR MÊS)
+// ============================================================
+app.put('/api/esteira/:monthId', requireAuth, (req, res) => {
+  const monthId = req.params.monthId;
+  const m = db.prepare('SELECT id, name FROM months WHERE id = ?').get(monthId);
+  if (!m) {
+    return res.status(404).json({ error: 'Mês não encontrado.' });
+  }
+
+  const body = req.body || {};
+  const oldRow = db.prepare('SELECT * FROM month_esteira WHERE month_id = ?').get(monthId);
+  const now = new Date().toISOString();
+  const next = {};
+  ESTEIRA_FIELDS.forEach((f) => {
+    const hasField = Object.prototype.hasOwnProperty.call(body, f.key);
+    const raw = hasField ? body[f.key] : (oldRow ? oldRow[f.col] : 0);
+    const num = Number(raw);
+    next[f.key] = Number.isFinite(num) ? Math.max(0, Math.round(num)) : 0;
+  });
+
+  runTx(() => {
+    db.prepare(`
+      INSERT INTO month_esteira
+      (month_id, para_enquadrar, enquadrado, conforme, pendente, inconforme, contratado, updated_by, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(month_id) DO UPDATE SET
+        para_enquadrar = excluded.para_enquadrar,
+        enquadrado = excluded.enquadrado,
+        conforme = excluded.conforme,
+        pendente = excluded.pendente,
+        inconforme = excluded.inconforme,
+        contratado = excluded.contratado,
+        updated_by = excluded.updated_by,
+        updated_at = excluded.updated_at
+    `).run(
+      monthId,
+      next.paraEnquadrar,
+      next.enquadrado,
+      next.conforme,
+      next.pendente,
+      next.inconforme,
+      next.contratado,
+      req.user.username,
+      now
+    );
+
+    ESTEIRA_FIELDS.forEach((f) => {
+      const oldVal = oldRow ? (oldRow[f.col] || 0) : 0;
+      const newVal = next[f.key];
+      if (oldVal !== newVal) {
+        logAudit(req, {
+          action: oldRow ? 'EDITAR' : 'CRIAR',
+          entityType: 'Esteira de Contratação',
+          entityLabel: `${m.name} · ${f.label}`,
+          oldValue: String(oldVal),
+          newValue: String(newVal)
+        });
+      }
+    });
+  });
+
+  res.json({
+    ok: true,
+    esteira: { ...next, updatedBy: req.user.username, updatedAt: now }
+  });
 });
 
 // ============================================================

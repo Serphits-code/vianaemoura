@@ -11,6 +11,15 @@ const METRIC_FIELDS = [
   'lotes', 'nato', 'contratados', 'condicionados', 'reprovados', 'desistentes'
 ];
 
+const ESTEIRA_FIELDS = [
+  { key: 'paraEnquadrar', col: 'para_enquadrar', label: 'Para Enquadrar' },
+  { key: 'enquadrado', col: 'enquadrado', label: 'Enquadrado' },
+  { key: 'conforme', col: 'conforme', label: 'Conforme' },
+  { key: 'pendente', col: 'pendente', label: 'Pendente para Enquadrar' },
+  { key: 'inconforme', col: 'inconforme', label: 'Inconforme' },
+  { key: 'contratado', col: 'contratado', label: 'Contratado' }
+];
+
 const INITIAL_USERS = [
   { username: 'Maria', displayName: 'Maria', role: 'Central de Vendas', pass: 'm@ria2026' },
   { username: 'Allexia', displayName: 'Allexia', role: 'Central de Vendas', pass: 'all&xia2026' },
@@ -265,6 +274,18 @@ function createSchema(db) {
       ip_address TEXT DEFAULT ''
     );
 
+    CREATE TABLE IF NOT EXISTS month_esteira (
+      month_id TEXT PRIMARY KEY REFERENCES months(id) ON DELETE CASCADE,
+      para_enquadrar INTEGER NOT NULL DEFAULT 0,
+      enquadrado INTEGER NOT NULL DEFAULT 0,
+      conforme INTEGER NOT NULL DEFAULT 0,
+      pendente INTEGER NOT NULL DEFAULT 0,
+      inconforme INTEGER NOT NULL DEFAULT 0,
+      contratado INTEGER NOT NULL DEFAULT 0,
+      updated_by TEXT,
+      updated_at TEXT
+    );
+
     CREATE INDEX IF NOT EXISTS idx_audit_created_at ON audit_logs (created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_logs (actor_username);
   `);
@@ -278,6 +299,7 @@ function seedInitialData(db, forceReset = false) {
       DELETE FROM audit_logs;
       DELETE FROM sessions;
       DELETE FROM users;
+      DELETE FROM month_esteira;
       DELETE FROM daily_planned;
       DELETE FROM daily_realized;
       DELETE FROM months;
@@ -390,6 +412,12 @@ function seedInitialData(db, forceReset = false) {
     insR.run('2026-12', 'geral', 1, 0, 8, 2, 2, 0, 0, 0, 0, 1, 0, 0, 'Largada Dez/26 (importado Consolidado)', 'Sistema', now);
     insR.run('2026-12', 'geral', 2, 0, 17, 2, 2, 0, 2, 1, 0, 1, 0, 0, '15 dossiês aguardando avaliação', 'Sistema', now);
     insR.run('2026-12', 'carua', 1, 0, 2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 'Importado da aba Caruá (01/12)', 'Sistema', now);
+
+    db.prepare(`
+      INSERT OR REPLACE INTO month_esteira
+      (month_id, para_enquadrar, enquadrado, conforme, pendente, inconforme, contratado, updated_by, updated_at)
+      VALUES (?, 0, 0, 0, 0, 0, 0, 'Sistema', ?)
+    `).run('2026-12', now);
   }
 
   // 4. Seed History
@@ -435,6 +463,20 @@ function getFullState(db) {
   const monthRows = db.prepare('SELECT * FROM months ORDER BY sort_order ASC, id ASC').all();
   const plannedRows = db.prepare('SELECT * FROM daily_planned').all();
   const realizedRows = db.prepare('SELECT * FROM daily_realized').all();
+  const esteiraRows = db.prepare('SELECT * FROM month_esteira').all();
+  const esteiraByMonth = {};
+  esteiraRows.forEach((r) => {
+    esteiraByMonth[r.month_id] = {
+      paraEnquadrar: r.para_enquadrar || 0,
+      enquadrado: r.enquadrado || 0,
+      conforme: r.conforme || 0,
+      pendente: r.pendente || 0,
+      inconforme: r.inconforme || 0,
+      contratado: r.contratado || 0,
+      updatedBy: r.updated_by || null,
+      updatedAt: r.updated_at || null
+    };
+  });
 
   const plannedByMonth = {};
   plannedRows.forEach((r) => {
@@ -482,7 +524,17 @@ function getFullState(db) {
     rules: JSON.parse(m.rules_json),
     goals: JSON.parse(m.goals_json || '{}'),
     planned: plannedByMonth[m.id] || {},
-    entries: realizedByMonth[m.id] || {}
+    entries: realizedByMonth[m.id] || {},
+    esteira: esteiraByMonth[m.id] || {
+      paraEnquadrar: 0,
+      enquadrado: 0,
+      conforme: 0,
+      pendente: 0,
+      inconforme: 0,
+      contratado: 0,
+      updatedBy: null,
+      updatedAt: null
+    }
   }));
 
   const history = db.prepare('SELECT m, montP, montR, avalR, aprovP, aprovR, revR, loteR, natoR, contP, contR, cond, repr, des FROM history_months ORDER BY sort_order ASC, id ASC').all();
@@ -575,6 +627,7 @@ module.exports = {
   DB_PATH,
   PLANNED_FIELDS,
   METRIC_FIELDS,
+  ESTEIRA_FIELDS,
   openDb,
   initAndSeed,
   checkpointDb,
