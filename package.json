@@ -1,0 +1,17 @@
+{
+  "name": "vianaemoura-painel-metas",
+  "version": "1.0.0",
+  "description": "Painel de Metas e Indicadores — Viana e Moura Construções (Central de Vendas)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --watch --no-warnings server.js",
+    "seed": "node --no-warnings -e \"require('./db').initAndSeed(true)\""
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

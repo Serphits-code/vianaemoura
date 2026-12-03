@@ -1,0 +1,7 @@
+node_modules
+.git
+*.xlsx
+*.xls
+apresentacao-dezembro-2026.*
+painel-metas-imobiliaria.html
+.env

@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plano Executivo Dezembro 2026 — Operação até 23/12</title>
+  <style>
+    :root {
+      --bg-app: #eef2f7;
+      --bg-slide: #ffffff;
+      --bg-soft: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --ink-900: #0f172a;
+      --ink-700: #334155;
+      --ink-500: #64748b;
+      --ink-400: #94a3b8;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy: #1e3a8a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-slide: 0 20px 50px -12px rgba(15, 23, 42, 0.14), 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+      --font-sans: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--ink-900);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+
+    /* Top Toolbar (Hidden in Print/PDF) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    .topbar-pills {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 999px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .pill-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .pill-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn.active-toggle {
+      background: #0f766e;
+      border-color: #14b8a6;
+    }
+
+    .btn-primary {
+      background: #10b981;
+      border-color: #10b981;
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+      border-color: #34d399;
+    }
+
+    /* Stage */
+    .deck-stage {
+      padding: 20px 20px 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .deck-stage.presentation-mode {
+      min-height: calc(100vh - 50px);
+      justify-content: center;
+      padding: 14px 20px 62px;
+    }
+
+    .slide {
+      width: 100%;
+      max-width: 1180px;
+      min-height: 636px;
+      background: var(--bg-slide);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-slide);
+      border: 1px solid var(--border);
+      padding: 28px 36px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-stage.presentation-mode .slide {
+      display: none;
+    }
+
+    .deck-stage.presentation-mode .slide.is-active {
+      display: flex;
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header & Footer */
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      margin-bottom: 5px;
+    }
+
+    .kicker.emerald { color: var(--emerald); }
+    .kicker.amber { color: var(--amber); }
+    .kicker.red { color: var(--red); }
+
+    .slide-title {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-900);
+      line-height: 1.18;
+    }
+
+    .slide-subtitle {
+      font-size: 14px;
+      color: var(--ink-500);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .badge-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-navy { background: var(--blue-soft); color: var(--navy); border-color: #bfdbfe; }
+    .badge-emerald { background: var(--emerald-soft); color: #065f46; border-color: #a7f3d0; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+    .badge-red { background: var(--red-soft); color: #991b1b; border-color: #fecaca; }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-400);
+    }
+
+    /* Typography & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-asymmetric { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    .grid-asymmetric-rev { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+
+    .card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .card-white {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .card-highlight-blue { background: var(--blue-soft); border-color: #bfdbfe; }
+    .card-highlight-emerald { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .card-highlight-amber { background: var(--amber-soft); border-color: #fde68a; }
+    .card-highlight-red { background: var(--red-soft); border-color: #fecaca; }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-500);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--ink-900);
+    }
+
+    .kpi-value.md { font-size: 28px; }
+    .kpi-value.blue { color: var(--blue); }
+    .kpi-value.emerald { color: var(--emerald); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.red { color: var(--red); }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--ink-700);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    /* Slide 1 Hero */
+    .hero-cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #065f46 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .hero-cover .slide-top {
+      border-bottom-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .hero-cover .kicker { color: #6ee7b7; }
+    .hero-cover .slide-title { color: #ffffff; font-size: 32px; }
+    .hero-cover .slide-subtitle { color: #cbd5e1; font-size: 15px; }
+    .hero-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.14); color: #94a3b8; }
+
+    .hero-kpi {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-kpi .kpi-label { color: #cbd5e1; }
+    .hero-kpi .kpi-value { color: #ffffff; font-size: 42px; }
+    .hero-kpi .kpi-sub { color: #e2e8f0; }
+
+    .timeline-bar {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .timeline-track {
+      display: grid;
+      grid-template-columns: 3.4fr 1.6fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .track-active {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      color: #052e16;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .track-buffer {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      color: #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Funnel Steps (Slide 3) */
+    .funnel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .funnel-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 220px;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .funnel-stage-name {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink-900);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .funnel-bar-wrap {
+      background: #e2e8f0;
+      height: 26px;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .funnel-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: width 0.4s ease;
+    }
+
+    .funnel-meta-note {
+      font-size: 12px;
+      color: var(--ink-700);
+      line-height: 1.3;
+    }
+
+    /* Team cards (Slide 2) */
+    .proj-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .proj-card.g3 { border-top-color: var(--emerald); }
+
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .proj-name { font-size: 15px; font-weight: 800; color: var(--ink-900); }
+    .proj-people {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-700);
+      white-space: nowrap;
+    }
+
+    .proj-metric {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-700);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 4px;
+    }
+
+    .proj-metric:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .proj-metric strong { color: var(--ink-900); }
+
+    /* Interactive Tabs & Controls */
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-700);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Charts SVG Container */
+    .chart-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 10px;
+      position: relative;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-900);
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--ink-700);
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      max-width: 240px;
+    }
+
+    /* Simulator (Slide 6) */
+    .sim-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .sim-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 58px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .sim-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .sim-val {
+      text-align: right;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* Partial Thermometer (Slide 7) */
+    .thermo-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 112px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+
+    .thermo-track {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thermo-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Stacked 100 bar */
+    .stack-bar {
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .stack-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    /* Action Table / Cards (Slide 9) */
+    .action-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .action-card.emerald { border-left-color: var(--emerald); }
+    .action-card.amber { border-left-color: var(--amber); }
+    .action-card.red { border-left-color: var(--red); }
+
+    .action-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-title { font-size: 14px; font-weight: 800; color: var(--ink-900); }
+    .action-when { font-size: 11px; font-weight: 700; color: var(--ink-500); background: var(--bg-muted); padding: 2px 8px; border-radius: 999px; }
+    .action-desc { font-size: 12.5px; color: var(--ink-700); line-height: 1.4; }
+
+    /* Compact Table */
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    table.mini-table th {
+      background: var(--bg-muted);
+      color: var(--ink-700);
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.mini-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-700);
+    }
+
+    table.mini-table tr:last-child td { border-bottom: none; }
+    table.mini-table td.num, table.mini-table th.num { text-align: right; }
+    table.mini-table tr.total-row td {
+      background: #eff6ff;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* Speaker Notes Drawer */
+    .speaker-notes {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #713f12;
+      line-height: 1.45;
+    }
+
+    body.show-notes .speaker-notes {
+      display: block;
+    }
+
+    /* Bottom Floating Presenter Nav */
+    .floating-nav {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-arrow {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-arrow:hover:not(:disabled) { background: #2563eb; }
+    .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+
+    .callout-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* Responsive adjustments on screen only */
+    @media screen and (max-width: 960px) {
+      .slide { padding: 22px 20px; min-height: auto; }
+      .grid-4, .grid-5, .grid-3, .grid-2, .grid-asymmetric, .grid-asymmetric-rev {
+        grid-template-columns: 1fr;
+      }
+      .funnel-row { grid-template-columns: 1fr; gap: 6px; }
+      .timeline-track { grid-template-columns: 1fr; }
+    }
+
+    /* PDF / PRINT EXPORT RULES */
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .topbar, .floating-nav, .chart-tooltip, .no-print {
+        display: none !important;
+      }
+
+      .deck-stage, .deck-stage.presentation-mode {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        min-height: 0 !important;
+      }
+
+      .slide, .deck-stage.presentation-mode .slide {
+        display: flex !important;
+        width: 1160px !important;
+        max-width: 1160px !important;
+        height: 700px !important;
+        min-height: 700px !important;
+        max-height: 700px !important;
+        zoom: 0.88;
+        margin: 0 auto !important;
+        padding: 26px 34px 20px !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        animation: none !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .speaker-notes {
+        display: none !important;
+      }
+
+      input[type="range"] {
+        display: none !important;
+      }
+
+      .sim-row {
+        grid-template-columns: 1fr 65px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-dot"></span>
+      <span>Dezembro 2026 · Meta 23/12</span>
+    </div>
+
+    <div class="topbar-pills" id="slidePills" role="tablist" aria-label="Navegação de slides">
+      <button class="pill-btn active" data-goto="0">1. Capa</button>
+      <button class="pill-btn" data-goto="1">2. Equipes</button>
+      <button class="pill-btn" data-goto="2">3. Funil</button>
+      <button class="pill-btn" data-goto="3">4. Semanas</button>
+      <button class="pill-btn" data-goto="4">5. Histórico</button>
+      <button class="pill-btn" data-goto="5">6. Raio-X</button>
+      <button class="pill-btn" data-goto="6">7. Parcial</button>
+      <button class="pill-btn" data-goto="7">8. Alavancas</button>
+      <button class="pill-btn" data-goto="8">9. Plano</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn" id="btnMode" title="Alternar entre Slide a Slide e Visão Contínua">Modo Scroll</button>
+      <button class="btn" id="btnNotes" title="Mostrar/ocultar roteiro de fala (tecla N)">Notas (N)</button>
+      <button class="btn" id="btnFullscreen" title="Tela cheia (tecla F)">Tela Cheia</button>
+      <button class="btn btn-primary" id="btnPdf" title="Abre a janela para salvar todos os 9 slides em PDF paisagem">Exportar PDF</button>
+    </div>
+  </header>
+
+  <div id="tooltip" class="chart-tooltip"></div>
+
+  <!-- Deck Stage -->
+  <main class="deck-stage presentation-mode" id="deckStage">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide hero-cover is-active" data-slide="0">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">Planejamento Executivo · Dezembro 2026</div>
+          <h1 class="slide-title">Missão Dezembro: 136 Contratos até 23/12</h1>
+          <p class="slide-subtitle">Estratégia da operação antecipada (5 equipes · 18 promotores/corretores) com base no comportamento real da equipe Caruá e termômetro parcial de abertura (01–02/12).</p>
+        </div>
+        <span class="badge-tag" style="background: rgba(16,185,129,0.22); color: #a7f3d0; border-color: rgba(16,185,129,0.45);">Prazo Limite: 23/12</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="hero-kpi">
+            <div class="kpi-label">Meta Mínima</div>
+            <div class="kpi-value">136</div>
+            <div class="kpi-sub">Contratos assinados com a Caixa até dia 23</div>
+          </div>
+          <div class="hero-kpi">
+            <div class="kpi-label">Janela Útil</div>
+            <div class="kpi-value">17 dias</div>
+            <div class="kpi-sub">De 01/12 (terça) a 23/12 (quarta)</div>
+          </div>
+          <div class="hero-kpi">
+            <div class="kpi-label">Força de Vendas</div>
+            <div class="kpi-value">18</div>
+            <div class="kpi-sub">Promotores/corretores divididos em 5 equipes</div>
+          </div>
+          <div class="hero-kpi">
+            <div class="kpi-label">Produtividade Alvo</div>
+            <div class="kpi-value">7,6</div>
+            <div class="kpi-sub">Contratos/promotor no mês (~8,0/dia no total)</div>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:14px;">Por que encerrar no dia 23/12?</strong>
+            <span style="font-size:12.5px; color:#cbd5e1;">Evitar gargalos de cartório, banco e feriados de Natal/Ano Novo</span>
+          </div>
+          <div class="timeline-track">
+            <div class="track-active">
+              <span>01 a 23/12 · Operação Principal (17 dias úteis)</span>
+              <span>100% da meta</span>
+            </div>
+            <div class="track-buffer">
+              <span>24 a 31/12 · Margem de Segurança</span>
+              <span>Pendências</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:2px;">
+          <div class="hero-kpi" style="padding:13px 16px;">
+            <div class="kpi-label">Topo do Funil</div>
+            <div style="font-size:18px; font-weight:800;">2.500 cadastros → 388 dossiês</div>
+            <div class="kpi-sub">Exige ~80 cadastros/dia corrido e 22–23 montagens/dia útil</div>
+          </div>
+          <div class="hero-kpi" style="padding:13px 16px;">
+            <div class="kpi-label">Eficiência Exigida</div>
+            <div style="font-size:18px; font-weight:800;">40% de aprovação (155 clientes)</div>
+            <div class="kpi-sub">Sustentada pelo histórico real de Caruá (41,7% em 17 meses)</div>
+          </div>
+          <div class="hero-kpi" style="padding:13px 16px;">
+            <div class="kpi-label">Ponto de Atenção</div>
+            <div style="font-size:18px; font-weight:800;">Estoque + Reversão são vitais</div>
+            <div class="kpi-sub">Sem eles, perdas (25% + 11%) reduzem a entrega para ~100 contratos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 1):</strong> "Chefe, resumimos toda a operação de dezembro num plano visual. Como fechamos no dia 23 por causa do Natal, temos 17 dias úteis para entregar 136 contratos com as 5 equipes (18 promotores). Aqui está a lógica do funil, o que o histórico de Caruá ensina e onde precisamos agir já nesta semana."
+      </div>
+
+      <div class="slide-footer">
+        <span>Fonte: Planilhas de acompanhamento (Caruá, Lampião, Mandacaru e Consolidado Dez/26)</span>
+        <span>Slide 1 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: AS 5 EQUIPES & 18 PROMOTORES -->
+    <section class="slide" data-slide="1">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">Arquitetura da Meta · Visão Consolidada</div>
+          <h2 class="slide-title">Como os 136 Contratos se Dividem nas 5 Equipes</h2>
+          <p class="slide-subtitle">A meta geral nasce diretamente do número de promotores/corretores de cada equipe (~7,6 contratos e ~21,6 montados por promotor).</p>
+        </div>
+        <span class="badge-tag badge-navy">18 Promotores = 136 Contratos</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-5">
+          <div class="proj-card g3">
+            <div class="proj-head">
+              <span class="proj-name">Maracatu</span>
+              <span class="proj-people">3 promotores</span>
+            </div>
+            <div class="proj-metric"><span>Montados (P)</span><strong>65</strong></div>
+            <div class="proj-metric"><span>Aprovados (P)</span><strong>26</strong></div>
+            <div class="proj-metric"><span>Contratos (P)</span><strong style="color:var(--emerald);">23</strong></div>
+            <div style="font-size:11px; color:var(--ink-500); margin-top:2px;">Proporcional time de 3</div>
+          </div>
+
+          <div class="proj-card">
+            <div class="proj-head">
+              <span class="proj-name">Gonzagão</span>
+              <span class="proj-people">4 promotores</span>
+            </div>
+            <div class="proj-metric"><span>Montados (P)</span><strong>86</strong></div>
+            <div class="proj-metric"><span>Aprovados (P)</span><strong>34</strong></div>
+            <div class="proj-metric"><span>Contratos (P)</span><strong style="color:var(--blue);">30</strong></div>
+            <div style="font-size:11px; color:var(--ink-500); margin-top:2px;">Proporcional time de 4</div>
+          </div>
+
+          <div class="proj-card g3">
+            <div class="proj-head">
+              <span class="proj-name">Mandacaru</span>
+              <span class="proj-people">3 promotores</span>
+            </div>
+            <div class="proj-metric"><span>Montados (P)</span><strong>65</strong></div>
+            <div class="proj-metric"><span>Aprovados (P)</span><strong>26</strong></div>
+            <div class="proj-metric"><span>Contratos (P)</span><strong style="color:var(--emerald);">23</strong></div>
+            <div style="font-size:11px; color:var(--ink-500); margin-top:2px;">Confirmado na aba Mandacaru</div>
+          </div>
+
+          <div class="proj-card">
+            <div class="proj-head">
+              <span class="proj-name">Lampião</span>
+              <span class="proj-people">4 promotores</span>
+            </div>
+            <div class="proj-metric"><span>Montados (P)</span><strong>86</strong></div>
+            <div class="proj-metric"><span>Aprovados (P)</span><strong>34</strong></div>
+            <div class="proj-metric"><span>Contratos (P)</span><strong style="color:var(--blue);">30</strong></div>
+            <div style="font-size:11px; color:var(--ink-500); margin-top:2px;">Confirmado na aba Lampião</div>
+          </div>
+
+          <div class="proj-card" style="border-top-color: var(--navy); background:#f8faff;">
+            <div class="proj-head">
+              <span class="proj-name">Caruá</span>
+              <span class="proj-people">4 promotores</span>
+            </div>
+            <div class="proj-metric"><span>Montados (P)</span><strong>86</strong></div>
+            <div class="proj-metric"><span>Aprovados (P)</span><strong>34</strong></div>
+            <div class="proj-metric"><span>Contratos (P)</span><strong style="color:var(--navy);">30</strong></div>
+            <div style="font-size:11px; color:var(--navy); font-weight:600; margin-top:2px;">Base histórica · Aba Caruá</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-highlight-emerald">
+            <div class="kpi-label" style="color:#065f46;">Soma Matemática Exata das 5 Equipes</div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:4px;">
+              <div>
+                <div style="font-size:20px; font-weight:800; color:#064e3b;">65 + 86 + 65 + 86 + 86 = 388</div>
+                <div style="font-size:12.5px; color:#065f46;">Montados & Avaliados no mês (~22,8/dia útil)</div>
+              </div>
+              <div>
+                <div style="font-size:20px; font-weight:800; color:#064e3b;">23 + 30 + 23 + 30 + 30 = 136</div>
+                <div style="font-size:12.5px; color:#065f46;">Contratos assinados (média de 7,6 por promotor/corretor)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-highlight-amber">
+            <div class="kpi-label" style="color:#92400e;">Esclarecimento Importante da Planilha</div>
+            <p style="font-size:13px; color:#78350f; line-height:1.45;">
+              Na planilha recebida, existem duas abas parecidas: a aba <strong>"Caruá"</strong> mostra apenas a equipe Caruá (<strong>30 contratos</strong>). Já a aba <strong>"Cópia Caruá"</strong> usa o mesmo histórico anterior, mas em Dez/26 traz o <strong>consolidado geral das 5 equipes (136 contratos)</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 2):</strong> "Para alinhar os números: a meta de 136 contratos é a soma dos 18 promotores/corretores nas 5 equipes. Equipes com 4 promotores têm meta de 30 contratos (Caruá, Lampião e Gonzagão); equipes com 3 têm meta de 23 (Mandacaru e Maracatu). Caruá representa 22% do total (30 de 136) e serve de base histórica por ter 17 meses completos."
+      </div>
+
+      <div class="slide-footer">
+        <span>Consolidado Geral = soma exata das 5 equipes (aprovação 26+34+26+34+34 = 154, arredondado para 155)</span>
+        <span>Slide 2 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: O FUNIL DE DEZEMBRO -->
+    <section class="slide" data-slide="2">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">Fluxo Operacional · Dezembro 2026</div>
+          <h2 class="slide-title">O Funil em 6 Etapas: Da Captação ao Contrato</h2>
+          <p class="slide-subtitle">Cada etapa alimenta a seguinte — se faltar cadastros ou travar avaliação hoje, a assinatura cai na semana que vem.</p>
+        </div>
+        <span class="badge-tag badge-emerald">Taxa Global: 5,4% (136 / 2.500)</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="funnel-list">
+          <div class="funnel-row">
+            <div class="funnel-stage-name"><span class="step-num">1</span> Cadastros</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar-fill" style="width: 100%; background: #1e3a8a;">2.500 clientes novos</div>
+            </div>
+            <div class="funnel-meta-note"><strong>~80/dia</strong> (31 dias) · Entrada de leads no fluxo</div>
+          </div>
+
+          <div class="funnel-row">
+            <div class="funnel-stage-name"><span class="step-num">2</span> Montados</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar-fill" style="width: 58%; background: #2563eb;">388 dossiês (15,5%)</div>
+            </div>
+            <div class="funnel-meta-note"><strong>22–23/dia útil</strong> · Negociação fechada e docs enviados</div>
+          </div>
+
+          <div class="funnel-row">
+            <div class="funnel-stage-name"><span class="step-num">3</span> Avaliados</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar-fill" style="width: 58%; background: #0284c7;">388 avaliados (100% fila)</div>
+            </div>
+            <div class="funnel-meta-note"><strong>Zero represamento</strong> · Todo montado deve rodar crédito</div>
+          </div>
+
+          <div class="funnel-row">
+            <div class="funnel-stage-name"><span class="step-num">4</span> Aprovados</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar-fill" style="width: 38%; background: #0d9488;">155 aprovados (40%)</div>
+            </div>
+            <div class="funnel-meta-note"><strong>~9,1/dia útil</strong> · Meta +20% via reversão</div>
+          </div>
+
+          <div class="funnel-row">
+            <div class="funnel-stage-name"><span class="step-num">5</span> Lote Escolhido</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar-fill" style="width: 38%; background: #059669;">155 alocados (100%)</div>
+            </div>
+            <div class="funnel-meta-note"><strong>Meta 60%+ Nato Digital</strong> · Casa/lote definido</div>
+          </div>
+
+          <div class="funnel-row" style="background: #ecfdf5; border-color: #a7f3d0;">
+            <div class="funnel-stage-name"><span class="step-num" style="background:var(--emerald);">6</span> Contratados</div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-bar-fill" style="width: 33%; background: #047857;">136 assinaturas</div>
+            </div>
+            <div class="funnel-meta-note"><strong>87,7% dos aprovados</strong> · Assinatura efetiva Caixa</div>
+          </div>
+        </div>
+
+        <div class="callout-box card-highlight-amber" style="border: 1px solid #fde68a;">
+          <div style="font-size:18px; line-height:1;">⚠️</div>
+          <div>
+            <strong style="color:#92400e;">Atenção Matemática nas Perdas (25% desistência + 11% restrição):</strong>
+            <span style="color:#78350f;">Se aplicarmos 25% de desistência e 11% de restrição diretamente sobre <strong>155 aprovados novos</strong>, restam cerca de <strong>99 a 103 contratos</strong> (e não 136). Ou seja: bater <strong>136 assinaturas</strong> exige que a fila de contratos seja abastecida por <strong>aprovações novas + carteira/estoque já aprovado de meses anteriores + reversão de condicionados</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 3):</strong> "O funil mostra a engrenagem. Precisamos de 2.500 cadastros para montar 388 dossiês e aprovar 155 clientes a 40%. O ponto de atenção é na última passagem: de 155 para 136 só aceita 12% de perda. Como historicamente perdemos 25% a 36% entre desistência e restrição, vamos precisar somar estoque de novembro e reversão de condicionados para garantir os 136."
+      </div>
+
+      <div class="slide-footer">
+        <span>Nota de cálculo: 388 × 40% = 155,2 aprovados · 136 / 155 = 87,7% de conversão final necessária</span>
+        <span>Slide 3 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CORRIDA SEMANAL -->
+    <section class="slide" data-slide="3">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">Cronograma de Metas · 01 a 23/12</div>
+          <h2 class="slide-title">A Corrida Semanal: O Que Entregar Toda Sexta-Feira</h2>
+          <p class="slide-subtitle">As assinaturas aceleram semana a semana, mas dependem da esteira de montados rodando linearmente desde o dia 1.</p>
+        </div>
+        <span class="badge-tag badge-navy">4 Checkpoints Obrigatórios</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="card-white" style="border-top: 4px solid #3b82f6;">
+            <div class="kpi-label">Semana 1 · Sex 04/12</div>
+            <div class="kpi-value blue">22</div>
+            <div class="kpi-sub"><strong>+22 na semana</strong> (16,2% da meta)<br/>Montados previstos: <strong>90</strong> · Aprov.: <strong>36</strong></div>
+          </div>
+          <div class="card-white" style="border-top: 4px solid #0284c7;">
+            <div class="kpi-label">Semana 2 · Sex 11/12</div>
+            <div class="kpi-value" style="color:#0284c7;">52</div>
+            <div class="kpi-sub"><strong>+30 na semana</strong> (38,2% acum.)<br/>Montados previstos: <strong>205</strong> · Aprov.: <strong>81</strong></div>
+          </div>
+          <div class="card-white" style="border-top: 4px solid #0d9488;">
+            <div class="kpi-label">Semana 3 · Sex 18/12</div>
+            <div class="kpi-value" style="color:#0d9488;">90</div>
+            <div class="kpi-sub"><strong>+38 na semana</strong> (66,2% acum.)<br/>Montados previstos: <strong>320</strong> · Aprov.: <strong>128</strong></div>
+          </div>
+          <div class="card-white card-highlight-emerald" style="border-top: 4px solid var(--emerald);">
+            <div class="kpi-label" style="color:#065f46;">Fechamento · Qua 23/12</div>
+            <div class="kpi-value emerald">136</div>
+            <div class="kpi-sub"><strong>+46 em 3 dias</strong> (100% da meta)<br/>Montados previstos: <strong>388</strong> · Aprov.: <strong>155</strong></div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <span class="chart-title">Curva Planejada (01 a 23/12): Ritmo Linear de Aprovação vs. Aceleração de Contratos</span>
+            <div class="legend-inline">
+              <span><span class="legend-dot" style="background:#2563eb;"></span>Montados (P)</span>
+              <span><span class="legend-dot" style="background:#0d9488;"></span>Aprovados (P)</span>
+              <span><span class="legend-dot" style="background:#059669;"></span>Contratos (P)</span>
+            </div>
+          </div>
+          <svg id="chartWeekly" class="chart-svg" viewBox="0 0 980 235" aria-label="Curva Semanal Dezembro 2026"></svg>
+        </div>
+
+        <div class="callout-box card-highlight-red" style="border: 1px solid #fecaca; padding: 10px 14px;">
+          <div style="font-size:16px;">🎯</div>
+          <div>
+            <strong style="color:#991b1b;">Onde mora o perigo do cronograma:</strong>
+            <span style="color:#7f1d1d;">A última etapa prevê <strong>46 assinaturas entre 21 e 23/12 (33,8% de toda a meta em 3 dias!)</strong>. Se a equipe atrasar os marcos das Semanas 1 e 2, o gargalo de assinatura e cartório antes do Natal impede a recuperação.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 4):</strong> "Nossa meta cresce em escada: 22 nesta sexta, 52 na próxima, 90 no dia 18 e 136 no dia 23. Repare no alerta vermelho: 46 contratos (um terço do mês) estão concentrados nos últimos 3 dias. Para não correr esse risco no Natal, precisamos antecipar assinaturas já nas semanas 1 e 2."
+      </div>
+
+      <div class="slide-footer">
+        <span>Incrementos semanais: Sem 1 (+22) · Sem 2 (+30) · Sem 3 (+38) · Dias 21–23 (+46)</span>
+        <span>Slide 4 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HISTÓRICO CARUÁ (17 MESES) -->
+    <section class="slide" data-slide="4">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">Estudo de Caso · Base Caruá (Jul/25 – Nov/26)</div>
+          <h2 class="slide-title">17 Meses na Prática: Tendência de Volume e Capacidade</h2>
+          <p class="slide-subtitle">Caruá somou 310 contratos em 17 meses (82,7% das metas principais), mas perdeu volume de entrada ao longo de 2026.</p>
+        </div>
+        <div class="seg-control no-print" id="histMetricSwitch">
+          <button class="seg-btn active" data-metric="cont">Contratos</button>
+          <button class="seg-btn" data-metric="mont">Montados</button>
+          <button class="seg-btn" data-metric="aprov">Aprovados</button>
+        </div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-highlight-blue">
+            <div class="kpi-label" style="color:var(--navy);">2º Semestre 2025 (Jul–Dez/25)</div>
+            <div class="kpi-value md blue">24,7 / mês</div>
+            <div class="kpi-sub">148 contratos (88,1% da meta) · <strong>82,8 montados/mês</strong> · Recorde: <strong>Dez/25 = 32</strong></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">1º Semestre 2026 (Jan–Jun/26)</div>
+            <div class="kpi-value md">18,0 / mês</div>
+            <div class="kpi-sub">108 contratos (81,8% da meta) · <strong>65,0 montados/mês</strong> · Pico: Mar/26 = 29</div>
+          </div>
+          <div class="card card-highlight-amber">
+            <div class="kpi-label" style="color:#92400e;">2º Semestre 2026 (Jul–Nov/26)</div>
+            <div class="kpi-value md amber">10,8 / mês</div>
+            <div class="kpi-sub">54 contratos (72,0% da meta) · <strong>35,8 montados/mês</strong> · Meta Dez/26 exige <strong>30</strong> (2,8× a média atual)</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <span class="chart-title" id="histChartTitle">Caruá — Contratos Mensais: Meta Principal vs. Realizado (Jul/25 a Nov/26)</span>
+            <div class="legend-inline">
+              <span><span class="legend-dot" style="background:#cbd5e1;"></span>Meta (P)</span>
+              <span><span class="legend-dot" style="background:#2563eb;"></span>Realizado (R)</span>
+              <span><span class="legend-dot" style="background:#059669;"></span>Bateu Meta (6/17 meses)</span>
+            </div>
+          </div>
+          <svg id="chartHistory" class="chart-svg" viewBox="0 0 980 235" aria-label="Histórico Caruá 17 meses"></svg>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:14px; font-size:12.5px; color:var(--ink-700); flex-wrap:wrap;">
+          <span>✅ <strong>Prova de capacidade:</strong> Em <strong>Dez/25</strong> (também encerrado no dia 23), Caruá entregou <strong>32 contratos (114% da meta)</strong> — acima dos 30 pedidos agora.</span>
+          <span>📉 <strong>Diagnóstico real:</strong> A queda em 2026 não foi por piora de crédito, e sim por <strong>queda de 57% nos dossiês montados</strong> (82,8 → 35,8/mês).</span>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 5):</strong> "Usando Caruá como termômetro histórico: quando tem volume na entrada, a equipe entrega (Dez/25 fez 32 contratos fechando também dia 23!). Mas em 2026 a média de montados caiu de 83 para 36 por mês. Ou seja, o desafio de dezembro é retomar volume de montagem para voltar ao patamar de 2025."
+      </div>
+
+      <div class="slide-footer">
+        <span>Base Caruá (17 meses fechados): 1.066 montados · 1.061 avaliados · 442 aprovados · 310 contratos assinados</span>
+        <span>Slide 5 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: RAIO-X DA CONVERSÃO + SIMULADOR -->
+    <section class="slide" data-slide="5">
+      <div class="slide-top">
+        <div>
+          <div class="kicker">Raio-X do Funil Real · Caruá (1.061 Avaliados)</div>
+          <h2 class="slide-title">Onde Ganhamos e Onde Perdemos Clientes</h2>
+          <p class="slide-subtitle">A aprovação de 40% está validada pelo histórico (41,7%). Os dois gargalos reais são os condicionados (40,6%) e as desistências (27,8%).</p>
+        </div>
+        <span class="badge-tag badge-emerald">Conversão Aprovados → Contratos: 70,1%</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="card-white">
+          <div class="kpi-label">De cada 100 clientes avaliados na Caixa em Caruá (Base: 1.061 avaliações)</div>
+          <div class="stack-bar" style="margin: 8px 0;">
+            <div class="stack-seg" style="width: 41.7%; background: #059669;">41,7% Aprovados (442)</div>
+            <div class="stack-seg" style="width: 40.6%; background: #d97706;">40,6% Condicionados (431)</div>
+            <div class="stack-seg" style="width: 17.7%; background: #dc2626;">19,1% Reprovados (203)</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-500); flex-wrap:wrap; gap:8px;">
+            <span>*A soma ultrapassa 100% em ~1,4 p.p. porque clientes condicionados que reverteram também entram em aprovados.</span>
+            <span><strong>Grande mina oculta:</strong> 4 de cada 10 clientes ficam condicionados e podem ser revertidos!</span>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card-white">
+            <div class="kpi-label">O Que Acontece Depois da Aprovação (442 Aprovados)</div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--bg-soft); border-radius:8px;">
+                <span>Escolha de Lote (357 clientes)</span>
+                <strong style="color:var(--blue);">80,8% dos aprovados</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--red-soft); border-radius:8px;">
+                <span>Desistentes mapeados (123 clientes)</span>
+                <strong style="color:var(--red);">27,8% dos aprovados</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--emerald-soft); border-radius:8px;">
+                <span>Assinatura efetiva (310 contratos)</span>
+                <strong style="color:#065f46;">70,1% dos aprovados</strong>
+              </div>
+            </div>
+            <p style="font-size:12px; color:var(--ink-700); margin-top:10px; line-height:1.4;">
+              <strong>Tradução direta:</strong> Se Dez/26 mantiver 70,1% de conversão Aprovado → Contrato, 155 aprovados novos geram <strong>109 contratos</strong> — faltariam <strong>27 contratos</strong> via estoque anterior ou reversão.
+            </p>
+          </div>
+
+          <div class="sim-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="kpi-label" style="margin:0; color:var(--navy);">Simulador Ao Vivo · Dezembro (18 promotores)</span>
+              <button class="seg-btn no-print" id="btnResetSim" style="border:1px solid var(--border); background:#fff;">Reset Meta</button>
+            </div>
+
+            <div class="sim-row">
+              <label for="simMont">Dossiês Montados/Avaliados</label>
+              <input type="range" id="simMont" min="250" max="500" step="2" value="388" />
+              <span class="sim-val" id="simMontVal">388</span>
+            </div>
+
+            <div class="sim-row">
+              <label for="simAprov">Taxa de Aprovação (%)</label>
+              <input type="range" id="simAprov" min="30" max="55" step="1" value="40" />
+              <span class="sim-val" id="simAprovVal">40%</span>
+            </div>
+
+            <div class="sim-row">
+              <label for="simConv">Conversão Pós-Aprov. (%)</label>
+              <input type="range" id="simConv" min="60" max="92" step="1" value="70" />
+              <span class="sim-val" id="simConvVal">70%</span>
+            </div>
+
+            <div class="sim-row">
+              <label for="simExtra">Contratos de Estoque / Reversão</label>
+              <input type="range" id="simExtra" min="0" max="50" step="1" value="27" />
+              <span class="sim-val" id="simExtraVal">+27</span>
+            </div>
+
+            <div style="margin-top:10px; padding:10px 12px; border-radius:9px; background:#ffffff; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:11px; color:var(--ink-500); font-weight:700; text-transform:uppercase;">Projeção de Fechamento</div>
+                <div style="font-size:12px; color:var(--ink-700);"><span id="simAprovNum">155</span> aprov. novas → <span id="simBaseCont">109</span> + <span id="simExtraNum">27</span> extras</div>
+              </div>
+              <div style="text-align:right;">
+                <div id="simTotal" style="font-size:26px; font-weight:800; color:var(--emerald);">136</div>
+                <div id="simStatus" style="font-size:11px; font-weight:700; color:#065f46;">Meta 136 atingida</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 6):</strong> "Aqui está o raio-X de 1.061 avaliações. A boa notícia: nossa taxa de aprovação é 41,7%, então os 40% da meta são totalmente reais. A notícia que exige atenção: 40,6% ficam condicionados e 27,8% dos aprovados desistem, o que deixa a conversão em 70%. Por isso, como mostra o simulador, para fechar 136 com segurança precisamos ativar ~27 contratos de estoque/reversão ou elevar a montagem acima de 440."
+      </div>
+
+      <div class="slide-footer">
+        <span>Com 70,1% de conversão histórica, 155 aprovados = 109 contratos · Com 64% líquido (25%+11%), 155 aprovados = 99 contratos</span>
+        <span>Slide 6 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TERMÔMETRO PARCIAL 01–02/12 & CURVA DE FIM DE MÊS -->
+    <section class="slide" data-slide="6">
+      <div class="slide-top">
+        <div>
+          <div class="kicker red">Termômetro ao Vivo · Dias 01 e 02/12 + Risco de Concentração</div>
+          <h2 class="slide-title">Largada de Dezembro (01–02/12) e o Risco da Última Semana</h2>
+          <p class="slide-subtitle">Nos 2 primeiros dias já há 15 dossiês montados parados sem avaliação — o mesmo padrão que empurra 73% dos contratos para o fim do mês.</p>
+        </div>
+        <span class="badge-tag badge-red">Faltam 2 dias p/ 1º Marco (22)</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-asymmetric-rev">
+          <div class="card-white">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span class="kpi-label" style="margin:0; color:var(--red);">Status Parcial · 01 e 02/12 (Geral)</span>
+              <span style="font-size:11px; font-weight:700; color:var(--ink-500);">Realizado / Previsto Dia 2</span>
+            </div>
+
+            <div class="thermo-row">
+              <strong>Montados</strong>
+              <div class="thermo-track"><div class="thermo-fill" style="width: 38.6%; background: #d97706;"></div></div>
+              <span style="text-align:right; font-weight:800;">17 / 44 <small style="color:var(--amber);">(39%)</small></span>
+            </div>
+
+            <div class="thermo-row">
+              <strong>Avaliados</strong>
+              <div class="thermo-track"><div class="thermo-fill" style="width: 4.5%; background: #dc2626;"></div></div>
+              <span style="text-align:right; font-weight:800;">2 / 44 <small style="color:var(--red);">(5%)</small></span>
+            </div>
+
+            <div class="thermo-row">
+              <strong>Aprovados</strong>
+              <div class="thermo-track"><div class="thermo-fill" style="width: 11.1%; background: #dc2626;"></div></div>
+              <span style="text-align:right; font-weight:800;">2 / 18 <small style="color:var(--red);">(11%)</small></span>
+            </div>
+
+            <div class="thermo-row">
+              <strong>Lote Escolhido</strong>
+              <div class="thermo-track"><div class="thermo-fill" style="width: 11.1%; background: #2563eb;"></div></div>
+              <span style="text-align:right; font-weight:800;">2 / 18 <small style="color:var(--blue);">(1 Nato)</small></span>
+            </div>
+
+            <div class="thermo-row" style="margin-bottom:6px;">
+              <strong>Contratados</strong>
+              <div class="thermo-track"><div class="thermo-fill" style="width: 0%; background: #059669;"></div></div>
+              <span style="text-align:right; font-weight:800;">0 / 22 <small style="color:var(--ink-500);">(Sem. 1)</small></span>
+            </div>
+
+            <div class="card card-highlight-red" style="margin-top:12px; padding:10px 12px;">
+              <div style="font-size:12px; color:#7f1d1d; line-height:1.4;">
+                <strong>Gargalo imediato hoje (03/12):</strong><br/>
+                • <strong>15 dossiês já montados</strong> aguardando avaliação de crédito.<br/>
+                • Ritmo nos <strong>15 dias úteis restantes</strong> sobe para <strong>24,7 montados/dia</strong> e <strong>10,2 aprovados/dia</strong> para recuperar a largada.<br/>
+                • <em>Caruá individual (01/12):</em> 2 montados, 0 avaliados, 1 aprovado (reversão).
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-header">
+              <span class="chart-title">Quando os Contratos Saem? (Caruá: Média 17m vs. Dez/25)</span>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="legend-inline">
+                  <span><span class="legend-dot" style="background:#dc2626;"></span>Média 17m</span>
+                  <span><span class="legend-dot" style="background:#059669;"></span>Dez/25</span>
+                </div>
+                <div class="seg-control no-print" id="curveSwitch">
+                  <button class="seg-btn active" data-curve="both">Comparativo</button>
+                  <button class="seg-btn" data-curve="dez25">Foco Dez/25</button>
+                </div>
+              </div>
+            </div>
+            <svg id="chartTiming" class="chart-svg" viewBox="0 0 560 235" aria-label="Concentração de assinaturas ao longo do mês"></svg>
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-700); margin-top:4px; gap:8px; flex-wrap:wrap;">
+              <span>🔴 <strong>Média histórica:</strong> só 10,6% até dia 15 · <strong>72,6% nos últimos 5 dias!</strong></span>
+              <span>🟢 <strong>Dez/25 (Recorde):</strong> já tinha <strong>31,2% assinados até o dia 15</strong>!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 7):</strong> "Olhando para os dias 1 e 2 de dezembro: temos 17 montados contra 44 previstos, mas o maior gargalo é que só 2 foram avaliados — há 15 dossiês esperando avaliação. E o gráfico ao lado mostra nosso maior inimigo histórico: na média de Caruá, 73% dos contratos ficam pros últimos 5 dias. Quando batemos recorde em Dez/25, já tínhamos 31% assinado até o dia 15."
+      </div>
+
+      <div class="slide-footer">
+        <span>Dados reais de 01–02/12 da aba Consolidado Geral ("Cópia Caruá"): Montados 8→17 · Condicionado: 1 · Reprovado: 0 · Desistente: 0</span>
+        <span>Slide 7 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: ALAVANCAS COMPROVADAS -->
+    <section class="slide" data-slide="7">
+      <div class="slide-top">
+        <div>
+          <div class="kicker emerald">O Que Já Funcionou na Planilha</div>
+          <h2 class="slide-title">3 Alavancas Testadas Que Geram Pico Sem Improviso</h2>
+          <p class="slide-subtitle">A própria planilha mostra exatamente como Caruá superou metas apertadas e virou meses difíceis.</p>
+        </div>
+        <span class="badge-tag badge-emerald">Evidências Reais 2025–2026</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card-white" style="border-top: 4px solid var(--emerald); display:flex; flex-direction:column; gap:10px;">
+            <span class="badge-tag badge-emerald" style="align-self:flex-start;">Alavanca 1 · Estoque + Antecipação</span>
+            <h3 style="font-size:17px; font-weight:800;">Modelo Dez/25 e Nov/26</h3>
+            <div class="kpi-value md emerald">32 contratos</div>
+            <p style="font-size:13px; color:var(--ink-700); line-height:1.45;">
+              Em <strong>Dez/25</strong> (também fechado em <strong>23/12</strong>), Caruá bateu <strong>114% da meta (32/28)</strong> porque aproveitou aprovações represadas de Nov/25 e fechou <strong>10 contratos já até o dia 15</strong>.
+            </p>
+            <div class="card" style="padding:10px 12px; font-size:12px;">
+              <strong>Prova recente (Nov/26):</strong> Com apenas <strong>10 aprovações no mês</strong>, Caruá puxou clientes de estoque (Jul–Out/26) e fechou <strong>17 contratos (170% das aprovações do mês)</strong>!
+            </div>
+          </div>
+
+          <div class="card-white" style="border-top: 4px solid var(--blue); display:flex; flex-direction:column; gap:10px;">
+            <span class="badge-tag badge-navy" style="align-self:flex-start;">Alavanca 2 · Mutirão / Feirão</span>
+            <h3 style="font-size:17px; font-weight:800;">Efeito Feirão Caixa (Out/26)</h3>
+            <div class="kpi-value md blue">31 mont. em 4 dias</div>
+            <p style="font-size:13px; color:var(--ink-700); line-height:1.45;">
+              Em apenas <strong>4 dias (29/10 a 01/11)</strong>, a ação concentrada do Feirão gerou <strong>31 montados, 29 avaliados e 12 aprovados</strong> em Caruá.
+            </p>
+            <div class="card" style="padding:10px 12px; font-size:12px;">
+              <strong>Impacto equivalente:</strong> 4 dias de mutirão entregaram o equivalente a <strong>72% dos montados</strong> e <strong>63% dos aprovados</strong> do mês regular inteiro de Out/26 (43 e 19).
+            </div>
+          </div>
+
+          <div class="card-white" style="border-top: 4px solid var(--amber); display:flex; flex-direction:column; gap:10px;">
+            <span class="badge-tag badge-amber" style="align-self:flex-start;">Alavanca 3 · Reversão + Nato Digital</span>
+            <h3 style="font-size:17px; font-weight:800;">Destravar Condicionados</h3>
+            <div class="kpi-value md amber">Até 58% das aprov.</div>
+            <p style="font-size:13px; color:var(--ink-700); line-height:1.45;">
+              Em meses fortes, a <strong>Reversão</strong> trouxe mais da metade das aprovações (<strong>Jun/26: 14 de 24 = 58%</strong>; <strong>Out/26: 10 de 19 = 53%</strong>), mas caiu para <strong>0 em Nov/26</strong>.
+            </p>
+            <div class="card" style="padding:10px 12px; font-size:12px;">
+              <strong>Nato Digital (meta ≥60%):</strong> Quando ativo, acelerou escolha de lote (<strong>Nov/26: 15 de 19 = 79%</strong> · <strong>Jun/26: 15 de 17 = 88%</strong>), encurtando o tempo até o contrato.
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-box card-highlight-blue" style="border: 1px solid #bfdbfe;">
+          <div style="font-size:17px;">💡</div>
+          <div>
+            <strong style="color:var(--navy);">Resumo para decisão executiva:</strong>
+            <span style="color:var(--ink-700);">A meta de <strong>20% de reversão</strong> e <strong>60% de Nato Digital</strong> já está prevista no rodapé da própria planilha — o que faltou em Nov/26 foi exatamente a reversão (zerada). Reativar a carteira de condicionados recentes + rodar um plantão de fechamento na Semana 2 replica exatamente o combo que fez Dez/25 bater recorde.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 8):</strong> "Não precisamos inventar moda. A própria planilha mostra três alavancas que já funcionaram: 1) virar estoque de novembro (em Dez/25 e Nov/26 deu certo); 2) ação concentrada tipo Feirão (4 dias equivaleram a 72% de um mês); e 3) reverter condicionados — em Outubro foram 10 aprovações só de reversão, em Novembro foi zero."
+      </div>
+
+      <div class="slide-footer">
+        <span>Indicadores de alavanca medidos na base Caruá · Nato Digital acelerou em Fev–Jun e Out–Nov/26</span>
+        <span>Slide 8 de 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: PLANO DE AÇÃO & CHECKPOINTS -->
+    <section class="slide" data-slide="8">
+      <div class="slide-top">
+        <div>
+          <div class="kicker emerald">Execução Imediata · 03/12 a 23/12</div>
+          <h2 class="slide-title">Plano de Ação em 4 Frentes para Bater os 136 Contratos</h2>
+          <p class="slide-subtitle">O que precisa acontecer a partir de hoje (03/12) para fechar a Semana 1 forte e não depender dos últimos 3 dias.</p>
+        </div>
+        <span class="badge-tag badge-emerald">Foco 100% Executável</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="action-card red">
+            <div class="action-top">
+              <span class="action-title">1. Zerar Fila de Avaliação Hoje</span>
+              <span class="action-when">Diário · SLA 24h</span>
+            </div>
+            <p class="action-desc">Despachar os <strong>15 dossiês já montados</strong> entre 01 e 02/12 ainda hoje (03/12) e manter regra de <strong>Avaliados = Montados no dia</strong>. Os 18 promotores precisam girar <strong>~25 montagens/dia útil</strong> nos próximos 15 dias.</p>
+          </div>
+
+          <div class="action-card amber">
+            <div class="action-top">
+              <span class="action-title">2. Força-Tarefa Reversão & Estoque</span>
+              <span class="action-when">03/12 a 11/12</span>
+            </div>
+            <p class="action-desc">Mapear todos os <strong>aprovados sem assinatura e condicionados de Out/Nov</strong> nas 5 equipes para compor o grosso da <strong>Semana 1 (22) e Semana 2 (52)</strong>, cobrindo o gap de perdas naturais.</p>
+          </div>
+
+          <div class="action-card emerald">
+            <div class="action-top">
+              <span class="action-title">3. Trava Semanal + Meta Dia 15</span>
+              <span class="action-when">Toda Sexta</span>
+            </div>
+            <p class="action-desc">Acompanhar o checkpoint semanal rigoroso (<strong>22 → 52 → 90 → 136</strong>) e mirar pelo menos <strong>41+ contratos assinados até 15/12 (30%)</strong>, replicando o ritmo vencedor de Dez/25 e blindando o feriado de Natal.</p>
+          </div>
+
+          <div class="action-card">
+            <div class="action-top">
+              <span class="action-title">4. Plantão de Fechamento + Nato Digital</span>
+              <span class="action-when">Semana 2 (07–12/12)</span>
+            </div>
+            <p class="action-desc">Organizar mutirão focado em <strong>montagem rápida + escolha de lote imediata via Nato Digital (≥60%)</strong> para travar o cliente pós-aprovação e derrubar a desistência abaixo dos 25%.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-label" style="margin-bottom:6px;">Desdobramento Proporcional pela Curva Consolidada (5 Equipes · 18 Promotores = 136 Contratos)</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Equipe</th>
+                <th class="num">Promotores</th>
+                <th class="num">Montados (P)</th>
+                <th class="num">Aprovados (P)</th>
+                <th class="num">Sem 1 (04/12)</th>
+                <th class="num">Sem 2 (11/12)</th>
+                <th class="num">Sem 3 (18/12)</th>
+                <th class="num">Meta Final (23/12)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Caruá</strong> <small>(ref. planilha)</small></td>
+                <td class="num">4</td>
+                <td class="num">86</td>
+                <td class="num">34</td>
+                <td class="num">5</td>
+                <td class="num">12</td>
+                <td class="num">20</td>
+                <td class="num"><strong>30</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Lampião</strong> <small>(ref. planilha)</small></td>
+                <td class="num">4</td>
+                <td class="num">86</td>
+                <td class="num">34</td>
+                <td class="num">5</td>
+                <td class="num">11</td>
+                <td class="num">20</td>
+                <td class="num"><strong>30</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Gonzagão</strong> <small>(time 4p)</small></td>
+                <td class="num">4</td>
+                <td class="num">86</td>
+                <td class="num">34</td>
+                <td class="num">4</td>
+                <td class="num">11</td>
+                <td class="num">20</td>
+                <td class="num"><strong>30</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Mandacaru</strong> <small>(ref. planilha)</small></td>
+                <td class="num">3</td>
+                <td class="num">65</td>
+                <td class="num">26</td>
+                <td class="num">4</td>
+                <td class="num">9</td>
+                <td class="num">15</td>
+                <td class="num"><strong>23</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Maracatu</strong> <small>(time 3p)</small></td>
+                <td class="num">3</td>
+                <td class="num">65</td>
+                <td class="num">26</td>
+                <td class="num">4</td>
+                <td class="num">9</td>
+                <td class="num">15</td>
+                <td class="num"><strong>23</strong></td>
+              </tr>
+              <tr class="total-row">
+                <td>TOTAL CONSOLIDADO</td>
+                <td class="num">18</td>
+                <td class="num">388</td>
+                <td class="num">154–155</td>
+                <td class="num">22</td>
+                <td class="num">52</td>
+                <td class="num">90</td>
+                <td class="num">136</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="font-size:10.5px; color:var(--ink-500); margin-top:4px;">Proporcional ao consolidado (16,2% · 38,2% · 66,2% · 100%). Obs.: na aba individual da equipe Caruá, a meta semanal própria começa mais agressiva (7 → 14 → 22 → 30), o que gera folga extra para a Semana 1.</div>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>Roteiro (Slide 9):</strong> "Para fechar, o plano prático em 4 frentes: 1) limpar hoje os 15 dossiês parados na avaliação; 2) força-tarefa de estoque e reversão para garantir as semanas 1 e 2; 3) cobrança firme toda sexta nos marcos 22, 52, 90 e 136; e 4) mutirão na semana 2 com Nato Digital para segurar os aprovados. Aqui embaixo já deixamos o espelho dividido por equipe."
+      </div>
+
+      <div class="slide-footer">
+        <span>Apresentação executiva gerada a partir dos indicadores reais da operação · Dezembro 2026</span>
+        <span>Slide 9 de 9</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Nav -->
+  <div class="floating-nav no-print" id="floatingNav">
+    <button class="nav-arrow" id="btnPrev" aria-label="Slide anterior">‹</button>
+    <span id="slideCounter">1 / 9</span>
+    <button class="nav-arrow" id="btnNext" aria-label="Próximo slide">›</button>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('deckStage');
+      const pills = Array.from(document.querySelectorAll('#slidePills .pill-btn'));
+      const counter = document.getElementById('slideCounter');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnMode = document.getElementById('btnMode');
+      const btnNotes = document.getElementById('btnNotes');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnPdf = document.getElementById('btnPdf');
+      const floatingNav = document.getElementById('floatingNav');
+      const tooltip = document.getElementById('tooltip');
+
+      let currentSlide = 0;
+      let isPresentationMode = true;
+
+      function updateNav() {
+        slides.forEach((s, idx) => s.classList.toggle('is-active', idx === currentSlide));
+        pills.forEach((p, idx) => p.classList.toggle('active', idx === currentSlide));
+        counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        btnPrev.disabled = currentSlide === 0;
+        btnNext.disabled = currentSlide === slides.length - 1;
+      }
+
+      function goToSlide(idx) {
+        currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+        updateNav();
+        if (!isPresentationMode) {
+          slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      pills.forEach((btn) => {
+        btn.addEventListener('click', () => goToSlide(Number(btn.dataset.goto)));
+      });
+
+      btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+      btnMode.addEventListener('click', () => {
+        isPresentationMode = !isPresentationMode;
+        stage.classList.toggle('presentation-mode', isPresentationMode);
+        floatingNav.style.display = isPresentationMode ? 'flex' : 'none';
+        btnMode.textContent = isPresentationMode ? 'Modo Scroll' : 'Modo Slides';
+        btnMode.classList.toggle('active-toggle', !isPresentationMode);
+        if (isPresentationMode) updateNav();
+      });
+
+      btnNotes.addEventListener('click', () => {
+        document.body.classList.toggle('show-notes');
+        btnNotes.classList.toggle('active-toggle');
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      btnPdf.addEventListener('click', () => {
+        window.print();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && isPresentationMode)) {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        } else if (e.key === 'Home') {
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          goToSlide(slides.length - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          btnNotes.click();
+        } else if (e.key.toLowerCase() === 'f') {
+          btnFullscreen.click();
+        }
+      });
+
+      // Tooltip helpers
+      function showTip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.opacity = '1';
+        const pad = 12;
+        const rect = tooltip.getBoundingClientRect();
+        let x = evt.clientX + pad;
+        let y = evt.clientY - rect.height - pad;
+        if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+        if (y < 10) y = evt.clientY + pad;
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+      }
+      function hideTip() { tooltip.style.opacity = '0'; }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      }
+
+      // ==========================================
+      // CHART 1: WEEKLY CURVE (SLIDE 4)
+      // ==========================================
+      (function renderWeeklyChart() {
+        const svg = document.getElementById('chartWeekly');
+        const days = [1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 23];
+        const montP = [22, 44, 67, 90, 113, 136, 159, 182, 205, 228, 251, 274, 297, 320, 343, 366, 388];
+        const aprovP = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 100, 109, 119, 128, 137, 146, 155];
+        const contPoints = [
+          { idx: 0, val: 0, label: '01/12' },
+          { idx: 3, val: 22, label: 'Sem 1 (04/12): 22' },
+          { idx: 8, val: 52, label: 'Sem 2 (11/12): 52' },
+          { idx: 13, val: 90, label: 'Sem 3 (18/12): 90' },
+          { idx: 16, val: 136, label: 'Dia 23/12: 136' }
+        ];
+
+        const W = 980, H = 235, padL = 48, padR = 26, padT = 38, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const maxY = 400;
+        const xAt = (i) => padL + (i / (days.length - 1)) * plotW;
+        const yAt = (v) => padT + plotH - (v / maxY) * plotH;
+
+        // Week bands
+        const bands = [
+          { from: 0, to: 3, fill: '#f8fafc', label: 'Sem 1' },
+          { from: 4, to: 8, fill: '#f1f5f9', label: 'Sem 2' },
+          { from: 9, to: 13, fill: '#f8fafc', label: 'Sem 3' },
+          { from: 14, to: 16, fill: '#fef2f2', label: 'Reta Final (3d)' }
+        ];
+        bands.forEach((b) => {
+          const x1 = xAt(b.from) - (b.from === 0 ? 10 : plotW / 32);
+          const x2 = xAt(b.to) + (b.to === 16 ? 10 : plotW / 32);
+          svg.appendChild(svgEl('rect', { x: x1, y: padT, width: x2 - x1, height: plotH, fill: b.fill, rx: 4 }));
+          const t = svgEl('text', { x: (x1 + x2) / 2, y: 14, 'text-anchor': 'middle', fill: b.from === 14 ? '#991b1b' : '#64748b', 'font-size': 10.5, 'font-weight': 700 });
+          t.textContent = b.label;
+          svg.appendChild(t);
+        });
+
+        // Gridlines
+        [0, 100, 200, 300, 400].forEach((v) => {
+          const y = yAt(v);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e2e8f0', 'stroke-width': 1 }));
+          const t = svgEl('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 });
+          t.textContent = v;
+          svg.appendChild(t);
+        });
+
+        function buildPath(pts) {
+          return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+        }
+
+        // Lines
+        const montPts = montP.map((v, i) => [xAt(i), yAt(v)]);
+        const aprovPts = aprovP.map((v, i) => [xAt(i), yAt(v)]);
+        const contPts = contPoints.map((c) => [xAt(c.idx), yAt(c.val)]);
+
+        svg.appendChild(svgEl('path', { d: buildPath(montPts), fill: 'none', stroke: '#2563eb', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        svg.appendChild(svgEl('path', { d: buildPath(aprovPts), fill: 'none', stroke: '#0d9488', 'stroke-width': 2.5, 'stroke-dasharray': '5,4' }));
+        svg.appendChild(svgEl('path', { d: buildPath(contPts), fill: 'none', stroke: '#059669', 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+
+        // Day labels & hover points
+        days.forEach((d, i) => {
+          const x = xAt(i);
+          const lbl = svgEl('text', { x, y: H - 10, 'text-anchor': 'middle', fill: [4, 11, 18, 23].includes(d) ? '#0f172a' : '#64748b', 'font-size': 11, 'font-weight': [4, 11, 18, 23].includes(d) ? 800 : 500 });
+          lbl.textContent = `${d}/12`;
+          svg.appendChild(lbl);
+
+          const dotM = svgEl('circle', { cx: x, cy: yAt(montP[i]), r: 4, fill: '#2563eb', stroke: '#fff', 'stroke-width': 1.5, style: 'cursor:pointer' });
+          dotM.addEventListener('mousemove', (e) => showTip(e, `<strong>Dia ${d}/12</strong><br/>Montados (P): <b>${montP[i]}</b><br/>Aprovados (P): <b>${aprovP[i]}</b>`));
+          dotM.addEventListener('mouseleave', hideTip);
+          svg.appendChild(dotM);
+        });
+
+        // Endpoint & checkpoint labels
+        const endM = svgEl('text', { x: xAt(16) - 4, y: yAt(388) - 8, 'text-anchor': 'end', fill: '#1e3a8a', 'font-size': 11.5, 'font-weight': 800 });
+        endM.textContent = '388 mont.';
+        svg.appendChild(endM);
+
+        const endA = svgEl('text', { x: xAt(16) - 4, y: yAt(155) - 8, 'text-anchor': 'end', fill: '#0f766e', 'font-size': 11.5, 'font-weight': 800 });
+        endA.textContent = '155 aprov.';
+        svg.appendChild(endA);
+
+        contPoints.slice(1).forEach((c) => {
+          const cx = xAt(c.idx), cy = yAt(c.val);
+          const circ = svgEl('circle', { cx, cy, r: 6, fill: '#059669', stroke: '#ffffff', 'stroke-width': 2, style: 'cursor:pointer' });
+          circ.addEventListener('mousemove', (e) => showTip(e, `<strong>${c.label}</strong><br/>Meta acumulada de contratos`));
+          circ.addEventListener('mouseleave', hideTip);
+          svg.appendChild(circ);
+
+          const txt = svgEl('text', { x: cx, y: cy + 18, 'text-anchor': 'middle', fill: '#065f46', 'font-size': 12, 'font-weight': 800 });
+          txt.textContent = c.val;
+          svg.appendChild(txt);
+        });
+      })();
+
+      // ==========================================
+      // CHART 2: CARUÁ 17 MONTHS HISTORY (SLIDE 5)
+      // ==========================================
+      const histData = [
+        { m: 'Jul/25', contP: 22, contR: 26, montP: 96, montR: 69, aprovP: 29, aprovR: 32, note: 'Meta principal: 22 (Super/Lote: 29)' },
+        { m: 'Ago/25', contP: 23, contR: 17, montP: 90, montR: 72, aprovP: 31, aprovR: 31, note: 'Desistências: 10' },
+        { m: 'Set/25', contP: 29, contR: 22, montP: 97, montR: 79, aprovP: 38, aprovR: 33, note: 'Reversões: 15 (45%)' },
+        { m: 'Out/25', contP: 27, contR: 26, montP: 87, montR: 95, aprovP: 35, aprovR: 34, note: 'Quase na meta (96%)' },
+        { m: 'Nov/25', contP: 39, contR: 25, montP: 96, montR: 116, aprovP: 39, aprovR: 50, note: '50 aprovados geraram estoque p/ Dez' },
+        { m: 'Dez/25', contP: 28, contR: 32, montP: 66, montR: 66, aprovP: 30, aprovR: 31, note: 'Recorde! Fechamento dia 23 (114%)' },
+        { m: 'Jan/26', contP: 16, contR: 7, montP: 68, montR: 77, aprovP: 26, aprovR: 30, note: 'Pós-Dezembro (estoque consumido)' },
+        { m: 'Fev/26', contP: 33, contR: 20, montP: 60, montR: 61, aprovP: 24, aprovR: 20, note: '100% contratos nos últimos 5 dias' },
+        { m: 'Mar/26', contP: 28, contR: 29, montP: 77, montR: 80, aprovP: 31, aprovR: 38, note: 'Bateu meta (104%) · 14 reversões' },
+        { m: 'Abr/26', contP: 28, contR: 20, montP: 76, montR: 79, aprovP: 30, aprovR: 29, note: '22 reprovações' },
+        { m: 'Mai/26', contP: 17, contR: 17, montP: 47, montR: 48, aprovP: 19, aprovR: 22, note: 'Bateu meta (100%)' },
+        { m: 'Jun/26', contP: 10, contR: 15, montP: 35, montR: 45, aprovP: 14, aprovR: 24, note: 'Bateu meta (150%) e Super Meta (13)' },
+        { m: 'Jul/26', contP: 8, contR: 9, montP: 30, montR: 33, aprovP: 14, aprovR: 15, note: 'Bateu meta principal (112%)' },
+        { m: 'Ago/26', contP: 15, contR: 8, montP: 50, montR: 38, aprovP: 20, aprovR: 13, note: 'Queda de volume montado' },
+        { m: 'Set/26', contP: 13, contR: 7, montP: 51, montR: 32, aprovP: 20, aprovR: 11, note: 'Apenas 28 avaliados' },
+        { m: 'Out/26', contP: 14, contR: 13, montP: 53, montR: 43, aprovP: 24, aprovR: 19, note: '10 de 19 aprovados vieram de reversão' },
+        { m: 'Nov/26', contP: 25, contR: 17, montP: 60, montR: 33, aprovP: 23, aprovR: 10, note: '0 reversões · usou estoque p/ fechar 17' }
+      ];
+
+      function renderHistChart(metric) {
+        const svg = document.getElementById('chartHistory');
+        svg.innerHTML = '';
+        const titleEl = document.getElementById('histChartTitle');
+        const map = {
+          cont: { pKey: 'contP', rKey: 'contR', max: 45, title: 'Caruá — Contratos Mensais: Meta Principal vs. Realizado (Jul/25 a Nov/26)' },
+          mont: { pKey: 'montP', rKey: 'montR', max: 130, title: 'Caruá — Dossiês Montados: Previsto vs. Realizado (Jul/25 a Nov/26)' },
+          aprov: { pKey: 'aprovP', rKey: 'aprovR', max: 60, title: 'Caruá — Aprovados: Previsto vs. Realizado (Jul/25 a Nov/26)' }
+        };
+        const cfg = map[metric];
+        titleEl.textContent = cfg.title;
+
+        const W = 980, H = 235, padL = 42, padR = 14, padT = 22, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const groupW = plotW / histData.length;
+        const yAt = (v) => padT + plotH - (v / cfg.max) * plotH;
+
+        // Semester dividers
+        [6, 12].forEach((idx) => {
+          const x = padL + idx * groupW;
+          svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: '#cbd5e1', 'stroke-dasharray': '4,3' }));
+        });
+
+        // Y Grid
+        const ticks = metric === 'mont' ? [0, 30, 60, 90, 120] : metric === 'aprov' ? [0, 15, 30, 45, 60] : [0, 10, 20, 30, 40];
+        ticks.forEach((v) => {
+          const y = yAt(v);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e2e8f0' }));
+          const t = svgEl('text', { x: padL - 7, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 });
+          t.textContent = v;
+          svg.appendChild(t);
+        });
+
+        histData.forEach((d, i) => {
+          const pVal = d[cfg.pKey];
+          const rVal = d[cfg.rKey];
+          const gx = padL + i * groupW;
+          const bw = Math.min(18, groupW * 0.34);
+          const xP = gx + groupW * 0.5 - bw - 1;
+          const xR = gx + groupW * 0.5 + 1;
+          const hit = rVal >= pVal;
+
+          // Bar P
+          const hP = (pVal / cfg.max) * plotH;
+          svg.appendChild(svgEl('rect', { x: xP, y: yAt(pVal), width: bw, height: hP, fill: '#cbd5e1', rx: 3 }));
+
+          // Bar R
+          const hR = (rVal / cfg.max) * plotH;
+          const barR = svgEl('rect', {
+            x: xR, y: yAt(rVal), width: bw, height: hR,
+            fill: hit ? '#059669' : '#2563eb', rx: 3, style: 'cursor:pointer'
+          });
+
+          const pct = Math.round((rVal / pVal) * 100);
+          barR.addEventListener('mousemove', (e) => showTip(e, `<strong>${d.m}</strong><br/>Previsto: <b>${pVal}</b> · Realizado: <b>${rVal}</b> (${pct}%)<br/><span style="color:#cbd5e1">${d.note}</span>`));
+          barR.addEventListener('mouseleave', hideTip);
+          svg.appendChild(barR);
+
+          // Value label on R
+          const vLbl = svgEl('text', { x: xR + bw / 2, y: yAt(rVal) - 4, 'text-anchor': 'middle', fill: hit ? '#065f46' : '#1e3a8a', 'font-size': 10.5, 'font-weight': 800 });
+          vLbl.textContent = rVal;
+          svg.appendChild(vLbl);
+
+          // Month label
+          const mLbl = svgEl('text', { x: gx + groupW / 2, y: H - 10, 'text-anchor': 'middle', fill: d.m === 'Dez/25' ? '#059669' : '#475569', 'font-size': 10.5, 'font-weight': d.m === 'Dez/25' ? 800 : 600 });
+          mLbl.textContent = d.m;
+          svg.appendChild(mLbl);
+        });
+      }
+
+      renderHistChart('cont');
+      document.querySelectorAll('#histMetricSwitch .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#histMetricSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderHistChart(btn.dataset.metric);
+        });
+      });
+
+      // ==========================================
+      // CHART 3: TIMING CURVE (SLIDE 7)
+      // ==========================================
+      function renderTimingChart(mode) {
+        const svg = document.getElementById('chartTiming');
+        svg.innerHTML = '';
+        const labels = ['Dia 1–7\n(Sem 1)', 'Dia 8–15\n(Meio Mês)', 'Dia 16–21\n(Sem 3)', 'Últimos 5d\n(Reta Final)'];
+        // Real verified cumulative % of monthly contracts in Caruá:
+        // 17-month total = 310 contracts: <=7d: 12 (3.9%), <=15d: 33 (10.6%), before last 5d: 85 (27.4%), final: 310 (100%)
+        // Dez/25 total = 32 contracts: d5=4 (12.5%), d15=10 (31.2%), d18=14 (43.8%), d23=32 (100%)
+        const avgCum = [3.9, 10.6, 27.4, 100.0];
+        const dez25Cum = [12.5, 31.2, 43.8, 100.0];
+
+        const W = 560, H = 235, padL = 46, padR = 24, padT = 26, padB = 42;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xAt = (i) => padL + 36 + (i / (labels.length - 1)) * (plotW - 52);
+        const yAt = (v) => padT + plotH - (v / 100) * plotH;
+
+        [0, 25, 50, 75, 100].forEach((v) => {
+          const y = yAt(v);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e2e8f0' }));
+          const t = svgEl('text', { x: padL - 7, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 });
+          t.textContent = `${v}%`;
+          svg.appendChild(t);
+        });
+
+        function buildPath(arr) {
+          return arr.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i)} ${yAt(v)}`).join(' ');
+        }
+
+        if (mode === 'both') {
+          svg.appendChild(svgEl('path', { d: buildPath(avgCum), fill: 'none', stroke: '#dc2626', 'stroke-width': 3 }));
+        }
+        svg.appendChild(svgEl('path', { d: buildPath(dez25Cum), fill: 'none', stroke: '#059669', 'stroke-width': 3.5 }));
+
+        labels.forEach((lbl, i) => {
+          const x = xAt(i);
+          const parts = lbl.split('\n');
+          const t1 = svgEl('text', { x, y: H - 22, 'text-anchor': 'middle', fill: '#334155', 'font-size': 11, 'font-weight': 700 });
+          t1.textContent = parts[0];
+          const t2 = svgEl('text', { x, y: H - 8, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10 });
+          t2.textContent = parts[1];
+          svg.appendChild(t1);
+          svg.appendChild(t2);
+
+          if (mode === 'both') {
+            const cAvg = svgEl('circle', { cx: x, cy: yAt(avgCum[i]), r: 5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5, style: 'cursor:pointer' });
+            cAvg.addEventListener('mousemove', (e) => showTip(e, `<strong>Média Histórica Caruá (17m)</strong><br/>${parts[0]}: <b>${avgCum[i].toFixed(1)}%</b> acumulado`));
+            cAvg.addEventListener('mouseleave', hideTip);
+            svg.appendChild(cAvg);
+
+            if (i < 3) {
+              const lAvg = svgEl('text', { x: x + (i === 0 ? 18 : 0), y: yAt(avgCum[i]) + 15, 'text-anchor': 'middle', fill: '#991b1b', 'font-size': 11, 'font-weight': 800 });
+              lAvg.textContent = `${avgCum[i].toFixed(1)}%`;
+              svg.appendChild(lAvg);
+            }
+          }
+
+          const cDez = svgEl('circle', { cx: x, cy: yAt(dez25Cum[i]), r: 5.5, fill: '#059669', stroke: '#fff', 'stroke-width': 1.5, style: 'cursor:pointer' });
+          cDez.addEventListener('mousemove', (e) => showTip(e, `<strong>Modelo Dez/25 (Recorde 32 contratos)</strong><br/>${parts[0]}: <b>${dez25Cum[i].toFixed(1)}%</b> acumulado`));
+          cDez.addEventListener('mouseleave', hideTip);
+          svg.appendChild(cDez);
+
+          const lDez = svgEl('text', { x: x + (i === 3 ? -10 : 0), y: yAt(dez25Cum[i]) - 10, 'text-anchor': 'middle', fill: '#065f46', 'font-size': 11.5, 'font-weight': 800 });
+          lDez.textContent = `${dez25Cum[i].toFixed(1)}%`;
+          svg.appendChild(lDez);
+        });
+      }
+
+      renderTimingChart('both');
+      document.querySelectorAll('#curveSwitch .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#curveSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderTimingChart(btn.dataset.curve);
+        });
+      });
+
+      // ==========================================
+      // INTERACTIVE SIMULATOR (SLIDE 6)
+      // ==========================================
+      const simMont = document.getElementById('simMont');
+      const simAprov = document.getElementById('simAprov');
+      const simConv = document.getElementById('simConv');
+      const simExtra = document.getElementById('simExtra');
+
+      function updateSim() {
+        const m = Number(simMont.value);
+        const a = Number(simAprov.value);
+        const c = Number(simConv.value);
+        const ex = Number(simExtra.value);
+
+        document.getElementById('simMontVal').textContent = m;
+        document.getElementById('simAprovVal').textContent = `${a}%`;
+        document.getElementById('simConvVal').textContent = `${c}%`;
+        document.getElementById('simExtraVal').textContent = `+${ex}`;
+
+        const aprovNum = Math.round(m * (a / 100));
+        const baseCont = Math.round(aprovNum * (c / 100));
+        const total = baseCont + ex;
+
+        document.getElementById('simAprovNum').textContent = aprovNum;
+        document.getElementById('simBaseCont').textContent = baseCont;
+        document.getElementById('simExtraNum').textContent = ex;
+
+        const totalEl = document.getElementById('simTotal');
+        const statusEl = document.getElementById('simStatus');
+        totalEl.textContent = total;
+        if (total >= 136) {
+          totalEl.style.color = '#059669';
+          statusEl.style.color = '#065f46';
+          statusEl.textContent = total === 136 ? 'Meta exata (136)' : `+${total - 136} acima da meta`;
+        } else {
+          totalEl.style.color = '#dc2626';
+          statusEl.style.color = '#991b1b';
+          statusEl.textContent = `Faltam ${136 - total} contratos`;
+        }
+      }
+
+      [simMont, simAprov, simConv, simExtra].forEach((el) => el.addEventListener('input', updateSim));
+      document.getElementById('btnResetSim').addEventListener('click', () => {
+        simMont.value = 388;
+        simAprov.value = 40;
+        simConv.value = 70;
+        simExtra.value = 27;
+        updateSim();
+      });
+      updateSim();
+    })();
+  </script>
+</body>
+</html>

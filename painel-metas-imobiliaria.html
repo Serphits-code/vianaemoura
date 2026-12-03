@@ -1,0 +1,3947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Metas & Indicadores — Central de Vendas</title>
+  <style>
+    :root {
+      --navy-950: #0b1630;
+      --navy-900: #0f1f42;
+      --navy-800: #1e3a8a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --ink-900: #0f172a;
+      --ink-700: #334155;
+      --ink-500: #64748b;
+      --ink-400: #94a3b8;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink-900);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 244px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--navy-950);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 14.5px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 5px; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    .nav-btn.active { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); }
+    .nav-btn.hidden-in-manager { display: flex; }
+
+    body.manager-mode .nav-btn.hidden-in-manager,
+    body.manager-mode .edit-only { display: none !important; }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 11.5px;
+    }
+
+    .mode-switch-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #fff;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .switch-pill {
+      width: 38px;
+      height: 21px;
+      border-radius: 999px;
+      background: #475569;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch-pill::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    body.manager-mode .switch-pill { background: var(--emerald); }
+    body.manager-mode .switch-pill::after { transform: translateX(17px); }
+
+    /* Main Column */
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+
+    /* Minimal Top Header Bar (NO global Month/Team filters) */
+    .header-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-title-wrap { display: flex; flex-direction: column; gap: 1px; }
+    .header-title-wrap h2 { font-size: 16.5px; font-weight: 800; color: var(--ink-900); line-height: 1.2; }
+    .header-title-wrap span { font-size: 12px; color: var(--ink-500); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Inputs & Buttons */
+    select, input[type="text"], input[type="number"], input[type="password"] {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-900);
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 11px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-700);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; border-color: #047857; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 6px; }
+
+    /* Content Area */
+    .content-area {
+      padding: 20px 24px 36px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-panel { display: none; flex-direction: column; gap: 16px; }
+    .view-panel.active { display: flex; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 15px; font-weight: 800; color: var(--ink-900); }
+    .card-sub { font-size: 12px; color: var(--ink-500); margin-top: 2px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+
+    /* In-page Context Filter Bar */
+    .context-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .context-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .inline-field { display: flex; align-items: center; gap: 7px; }
+    .inline-field label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-500);
+    }
+
+    /* Team Tabs Pills */
+    .team-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .team-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .team-pill:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+    .team-pill.active {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 31, 66, 0.22);
+    }
+    .team-pill .pill-cnt {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+    }
+    .team-pill.active .pill-cnt { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-500);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .seg-tab.active {
+      background: #fff;
+      color: var(--navy-800);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Executive Status Banner */
+    .status-banner {
+      background: linear-gradient(125deg, #0b1630 0%, #172f66 60%, #0d5e49 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .banner-left h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .banner-left p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .status-pill.status-green { background: rgba(16, 185, 129, 0.24); border-color: #34d399; color: #d1fae5; }
+    .status-pill.status-amber { background: rgba(245, 158, 11, 0.24); border-color: #fbbf24; color: #fef3c7; }
+    .status-pill.status-red { background: rgba(239, 68, 68, 0.24); border-color: #f87171; color: #fee2e2; }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.sem-green { border-top-color: var(--emerald); }
+    .kpi-card.sem-amber { border-top-color: var(--amber); }
+    .kpi-card.sem-red { border-top-color: var(--red); }
+
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .kpi-name { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-500); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--emerald-soft); color: #065f46; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    .badge-red { background: var(--red-soft); color: #991b1b; }
+    .badge-blue { background: var(--blue-soft); color: var(--navy-800); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .kpi-big { display: flex; align-items: baseline; gap: 6px; }
+    .kpi-big strong { font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+    .kpi-big span { font-size: 13px; color: var(--ink-500); font-weight: 600; }
+
+    .prog-track { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .kpi-foot { font-size: 12px; color: var(--ink-500); line-height: 1.35; }
+    .kpi-foot strong { color: var(--ink-900); }
+
+    /* Funnel & Pace */
+    .funnel-stack { display: flex; flex-direction: column; gap: 9px; }
+    .funnel-item {
+      display: grid;
+      grid-template-columns: 122px 1fr 104px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .funnel-bar-bg {
+      height: 26px;
+      background: #f1f5f9;
+      border-radius: 7px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .funnel-bar-val {
+      height: 100%;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      padding-left: 9px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      min-width: 34px;
+      transition: width 0.35s ease;
+    }
+
+    .pace-list { display: flex; flex-direction: column; gap: 10px; }
+    .pace-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pace-left strong { display: block; font-size: 13px; color: var(--ink-900); }
+    .pace-left span { font-size: 11.5px; color: var(--ink-500); }
+    .pace-right { text-align: right; }
+    .pace-right strong { display: block; font-size: 18px; font-weight: 900; color: var(--navy-800); }
+    .pace-right span { font-size: 11px; color: var(--ink-500); }
+
+    /* Credit Split Bar */
+    .split-bar-track {
+      display: flex;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin: 8px 0 6px;
+    }
+    .split-seg { height: 100%; transition: width 0.35s ease; }
+
+    /* Charts */
+    .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
+      opacity: 0;
+      transition: opacity 0.1s;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.data-table th {
+      text-align: left;
+      padding: 9px 10px;
+      background: #f8fafc;
+      color: var(--ink-500);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.data-table th.num, table.data-table td.num { text-align: right; }
+    table.data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--ink-700);
+      white-space: nowrap;
+    }
+    table.data-table tr.clickable { cursor: pointer; }
+    table.data-table tr.clickable:hover td { background: #f8fafc; }
+    table.data-table tr.total-row td { background: #f1f5f9; font-weight: 800; color: var(--ink-900); border-top: 2px solid var(--border-strong); }
+
+    /* ============================================================
+       EXCEL HORIZONTAL GRID (P & R EDITABLE PER DAY)
+       ============================================================ */
+    .excel-grid-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fff;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.02);
+    }
+
+    table.excel-grid {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      font-size: 12px;
+    }
+
+    table.excel-grid th, table.excel-grid td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0;
+      vertical-align: middle;
+    }
+
+    /* Sticky left header & indicator columns */
+    .col-sticky-1 {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      min-width: 176px;
+      max-width: 184px;
+      background: #fff;
+    }
+
+    .col-sticky-2 {
+      position: sticky;
+      left: 176px;
+      z-index: 4;
+      width: 74px;
+      min-width: 74px;
+      background: #fff;
+    }
+
+    .col-sticky-3 {
+      position: sticky;
+      left: 250px;
+      z-index: 4;
+      width: 28px;
+      min-width: 28px;
+      background: #fff;
+      border-right: 2px solid #94a3b8 !important;
+    }
+
+    table.excel-grid thead th.col-sticky-1,
+    table.excel-grid thead th.col-sticky-2,
+    table.excel-grid thead th.col-sticky-3 {
+      z-index: 6;
+      background: var(--navy-900);
+      color: #fff;
+      padding: 7px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Day headers inspired by the Excel sheet */
+    table.excel-grid thead th.day-head {
+      background: #15803d;
+      color: #fff;
+      text-align: center;
+      padding: 5px 1px 4px;
+      min-width: 44px;
+      width: 44px;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    table.excel-grid thead th.day-head.wk-alt { background: #16a34a; }
+    table.excel-grid thead th.day-head.wk-mark { background: #14532d; }
+    table.excel-grid thead th.day-head.wk-final {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .day-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 1px;
+    }
+
+    .wk-tag {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    /* Indicator label cell */
+    .ind-cell {
+      padding: 6px 10px !important;
+      font-weight: 800;
+      color: var(--ink-900);
+      font-size: 11.5px;
+      line-height: 1.25;
+      background: #f8fafc !important;
+    }
+
+    .ind-cell.ind-sub {
+      padding-left: 16px !important;
+      font-weight: 700;
+      font-size: 10.5px;
+      color: var(--ink-700);
+      background: #f1f5f9 !important;
+    }
+
+    .ind-cell.ind-highlight {
+      background: #ecfdf5 !important;
+      color: #065f46;
+    }
+
+    .ind-cell.ind-loss {
+      background: #fff7ed !important;
+      color: #9a3412;
+      font-weight: 700;
+    }
+
+    /* Summary % cell */
+    .sum-cell {
+      padding: 4px 6px !important;
+      text-align: center;
+      font-size: 11px;
+      background: #fff;
+    }
+
+    .sum-pct {
+      display: inline-block;
+      min-width: 44px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .sum-pct.ok { background: #dcfce7; color: #166534; }
+    .sum-pct.warn { background: #fef3c7; color: #92400e; }
+    .sum-pct.bad { background: #fee2e2; color: #991b1b; }
+    .sum-pct.neutral { background: #f1f5f9; color: #475569; }
+    .sum-nums { display: block; font-size: 10px; color: var(--ink-500); margin-top: 2px; font-weight: 700; }
+
+    /* P / R marker cell */
+    .pr-tag {
+      text-align: center;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 0 !important;
+    }
+    .pr-tag.is-p { background: #e2e8f0 !important; color: #334155; }
+    .pr-tag.is-r { background: #eff6ff !important; color: #1d4ed8; }
+
+    /* Grid Inputs */
+    .grid-cell { padding: 0 !important; text-align: center; }
+    .grid-cell.row-p { background: #f1f5f9; }
+    .grid-cell.row-r { background: #ffffff; }
+    .grid-cell.row-r-sub { background: #fafcff; }
+    .grid-cell.col-final.row-p { background: #fef2f2; }
+    .grid-cell.col-wk.row-p { background: #ecfdf5; }
+
+    .grid-inp {
+      width: 43px;
+      height: 29px;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      text-align: center;
+      font-size: 11.5px;
+      padding: 2px 1px !important;
+      color: var(--ink-900);
+      font-family: inherit;
+      -moz-appearance: textfield;
+    }
+
+    .grid-inp::-webkit-outer-spin-button,
+    .grid-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .grid-inp.is-p { font-weight: 700; color: #1e293b; }
+    .grid-inp.is-p.is-final { color: #b91c1c; font-weight: 900; }
+    .grid-inp.is-r { font-weight: 700; color: #0f172a; }
+    .grid-inp.is-r.is-cont { color: #047857; font-weight: 900; }
+
+    .grid-inp:focus {
+      outline: 2px solid var(--blue) !important;
+      outline-offset: -2px;
+      background: #dbeafe !important;
+      box-shadow: none !important;
+      position: relative;
+      z-index: 2;
+    }
+
+    .grid-inp[readonly] {
+      cursor: default;
+      color: #475569;
+    }
+
+    tr.group-sep td { border-bottom: 2px solid #cbd5e1 !important; }
+    tr.divider-bar td {
+      background: #e2e8f0 !important;
+      color: #334155;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 10px !important;
+      max-width: none !important;
+      white-space: nowrap;
+    }
+
+    /* Single-Day Entry Mode Table */
+    .day-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-700);
+      cursor: pointer;
+    }
+    .day-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; }
+    .day-chip.filled .dot { background: var(--emerald); }
+    .day-chip.selected { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .day-chip.selected .dot { background: #fff; }
+
+    .excel-entry-wrap {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      background: #fff;
+    }
+
+    table.excel-entry-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.excel-entry-table th {
+      background: #f1f5f9;
+      color: var(--ink-700);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border-strong);
+      text-align: left;
+    }
+    table.excel-entry-table th.num, table.excel-entry-table td.num { text-align: right; }
+    table.excel-entry-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.excel-entry-table tr.row-sub td { background: #f8fafc; font-size: 12.2px; color: var(--ink-700); }
+    table.excel-entry-table tr.row-sub td:first-child { padding-left: 24px; }
+    table.excel-entry-table tr.row-highlight td { background: #ecfdf5; }
+    table.excel-entry-table tr.row-divider td {
+      background: #f1f5f9;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-500);
+      padding: 6px 12px;
+    }
+
+    .single-inp {
+      width: 90px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 5px 9px;
+    }
+    .single-inp.is-p { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+    .single-inp.is-r { background: #fff; border-color: #93c5fd; color: #0f172a; }
+
+    /* Forms & Alerts */
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--ink-700); }
+    .field small { font-size: 11px; color: var(--ink-500); }
+
+    .alert-inline {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+    .alert-amber { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+    .alert-red { background: var(--red-soft); border-color: #fecaca; color: #991b1b; }
+    .alert-emerald { background: var(--emerald-soft); border-color: #a7f3d0; color: #065f46; }
+    .alert-blue { background: var(--blue-soft); border-color: #bfdbfe; color: var(--navy-800); }
+
+    /* Rule Formula Box */
+    .formula-box {
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--navy-900);
+      line-height: 1.5;
+    }
+
+    /* Save Pulse */
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #a7f3d0;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .file-pill button {
+      border: none;
+      background: rgba(6, 95, 70, 0.12);
+      color: #065f46;
+      border-radius: 50%;
+      width: 17px;
+      height: 17px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .file-pill button:hover { background: rgba(6, 95, 70, 0.24); }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.22s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      padding: 20px 22px;
+      box-shadow: 0 25px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .wa-preview {
+      width: 100%;
+      min-height: 250px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 12px;
+      resize: vertical;
+    }
+
+    /* Responsive */
+    @media screen and (max-width: 1020px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .brand { border-bottom: none; padding: 0; margin: 0; }
+      .nav-group { flex-direction: row; flex-wrap: wrap; }
+      .sidebar-footer { border-top: none; padding-top: 0; flex-direction: row; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Print / PDF */
+    @page { size: A4 landscape; margin: 8mm; }
+    @media print {
+      body { background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .sidebar, .header-bar, .no-print, .toast, .modal-backdrop, .context-bar { display: none !important; }
+      .app-shell { display: block !important; }
+      .content-area { padding: 0 !important; max-width: none !important; }
+      .view-panel { display: none !important; }
+      #view-dashboard { display: flex !important; gap: 12px !important; }
+      .card, .kpi-card { box-shadow: none !important; break-inside: avoid; }
+      .status-banner { padding: 12px 16px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">M</div>
+          <div>
+            <div class="brand-title">Painel de Metas</div>
+            <div class="brand-sub">Central de Vendas</div>
+          </div>
+        </div>
+
+        <nav class="nav-group" id="mainNav">
+          <button class="nav-btn active" data-view="dashboard">📊 Gráficos & Painel</button>
+          <button class="nav-btn hidden-in-manager" data-view="entry">✏️ Lançamento Diário</button>
+          <button class="nav-btn hidden-in-manager" data-view="setup">👥 Equipes & Meses</button>
+          <button class="nav-btn" data-view="history">📈 Histórico Mensal</button>
+          <button class="nav-btn" data-view="portability">💾 Backup & Excel</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="mode-switch-box">
+          <label class="toggle-line" id="toggleManagerMode">
+            <span>👁️ Modo Gerente</span>
+            <span class="switch-pill"></span>
+          </label>
+          <span style="color:#94a3b8; font-size:11px; line-height:1.35;">Oculta edição para visualização limpa e segura.</span>
+        </div>
+        <div style="color:#64748b; padding:0 4px; line-height:1.4;">
+          100% local · Sem instalação<br/>
+          Salvo automaticamente neste PC
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Clean Top Bar (No Month / Team selectors here) -->
+      <header class="header-bar">
+        <div class="header-title-wrap">
+          <h2 id="headerPageTitle">📊 Gráficos & Painel Gerencial</h2>
+          <span id="headerPageSub">Acompanhamento visual de funil, curva diária e comparativo das equipes</span>
+        </div>
+
+        <div class="header-actions">
+          <span class="file-pill" id="linkedFileBadge" style="display:none;">
+            <span>📄 <span id="linkedFileName">dados-metas.json</span></span>
+            <button type="button" id="btnUnlinkFile" title="Desvincular para escolher outro local ao salvar">×</button>
+          </span>
+          <button class="btn" id="btnQuickLoadJson" title="Carregar um arquivo .json salvo na pasta">📂 Carregar JSON</button>
+          <button class="btn btn-primary" id="btnQuickSaveJson" title="Escolher onde salvar o arquivo .json (ex.: na pasta raiz do HTML)">💾 Salvar JSON</button>
+          <button class="btn btn-emerald" id="btnWhatsApp">💬 Resumo WhatsApp</button>
+          <button class="btn" id="btnPrintPdf">📄 Exportar PDF</button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content-area">
+
+        <!-- ============================================================
+             VIEW 1: GRÁFICOS & PAINEL GERENCIAL
+             ============================================================ -->
+        <section class="view-panel active" id="view-dashboard">
+          <!-- In-page Month & Team filter bar -->
+          <div class="context-bar no-print">
+            <div class="context-left">
+              <div class="inline-field">
+                <label for="dashMonthSel">Mês:</label>
+                <select id="dashMonthSel"></select>
+              </div>
+              <div class="team-pills" id="dashTeamPills"></div>
+            </div>
+            <button class="btn btn-primary btn-sm edit-only" id="btnGoToEntryFromDash">✏️ Abrir Planilha de Lançamentos</button>
+          </div>
+
+          <div class="status-banner" id="dashBanner"></div>
+          <div id="dashAlerts"></div>
+          <div class="grid-4" id="dashKpis"></div>
+
+          <div class="grid-main">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Funil Vivo do Mês (Realizado vs. Previsto Final)</div>
+                  <div class="card-sub">Conversão automática etapa por etapa comparada à regra do funil</div>
+                </div>
+                <span class="badge badge-blue" id="dashOriginBadge"></span>
+              </div>
+              <div class="funnel-stack" id="dashFunnel"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Ritmo Necessário nos Dias Restantes</div>
+                  <div class="card-sub" id="paceSubtitle">Recalculado pelos dias úteis restantes</div>
+                </div>
+              </div>
+              <div class="pace-list" id="dashPace"></div>
+            </div>
+          </div>
+
+          <!-- Gráfico 1: Curva Diária P x R -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="dailyChartTitle">Curva Diária Acumulada: Previsto (P) × Realizado (R)</div>
+                <div class="card-sub">Passe o mouse nos dias para ver Previsto, Realizado, variação do dia e desvio</div>
+              </div>
+              <div class="seg-tabs no-print" id="dailyMetricTabs">
+                <button class="seg-tab active" data-metric="montados">Montados</button>
+                <button class="seg-tab" data-metric="avaliados">Avaliados</button>
+                <button class="seg-tab" data-metric="aprovados">Aprovados</button>
+                <button class="seg-tab" data-metric="lotes">Lotes</button>
+                <button class="seg-tab" data-metric="contratados">Contratados</button>
+                <button class="seg-tab" data-metric="cadastros">Cadastros</button>
+              </div>
+            </div>
+            <svg id="svgDailyChart" class="chart-svg" viewBox="0 0 1000 255"></svg>
+          </div>
+
+          <!-- Gráfico 2: Comparativo entre Equipes (visível no Consolidado Geral) -->
+          <div class="card" id="teamComparisonCard">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="teamChartTitle">Comparativo entre Equipes — Realizado (R) × Meta Prevista (P)</div>
+                <div class="card-sub">Desempenho por equipe e produtividade média por promotor (clique em uma equipe para filtrar todos os gráficos)</div>
+              </div>
+              <div class="seg-tabs no-print" id="teamChartMetricTabs">
+                <button class="seg-tab active" data-metric="montados">Montados</button>
+                <button class="seg-tab" data-metric="aprovados">Aprovados</button>
+                <button class="seg-tab" data-metric="contratados">Contratados</button>
+              </div>
+            </div>
+            <svg id="svgTeamChart" class="chart-svg" viewBox="0 0 1000 220" style="margin-bottom:14px;"></svg>
+            <div class="table-wrap">
+              <table class="data-table" id="projectsTable"></table>
+            </div>
+          </div>
+
+          <!-- Gráfico 3: Alavancas & Diagnóstico de Crédito -->
+          <div class="grid-4" id="dashQuality"></div>
+
+          <div class="card" id="creditSplitCard">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div class="card-title">Raio-X das Avaliações de Crédito</div>
+                <div class="card-sub">Distribuição entre Aprovados, Condicionados e Reprovados sobre os dossiês avaliados</div>
+              </div>
+              <span class="badge badge-gray" id="creditSplitSummary"></span>
+            </div>
+            <div class="split-bar-track" id="creditSplitTrack"></div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--ink-700);" id="creditSplitLegend"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2: LANÇAMENTO DIÁRIO (GRADE ESTILO EXCEL — P & R EDITÁVEIS)
+             ============================================================ -->
+        <section class="view-panel" id="view-entry">
+          <!-- Context Selector inside Entry View -->
+          <div class="context-bar">
+            <div class="context-left">
+              <div class="inline-field">
+                <label for="entryMonthSel">Mês:</label>
+                <select id="entryMonthSel"></select>
+              </div>
+              <div class="team-pills" id="entryTeamPills"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="save-status" id="entrySaveStatus">✓ Salvo automaticamente</span>
+              <div class="seg-tabs" id="entryLayoutSwitch">
+                <button class="seg-tab active" data-layout="grid">📊 Grade do Mês (= Excel)</button>
+                <button class="seg-tab" data-layout="single">📝 Dia Único (+ Obs)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Entry Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="entryCardTitle">Planilha de Previstos (P) e Realizados (R)</div>
+                <div class="card-sub" id="entryCardSub">Edite qualquer célula P (Previsto) ou R (Realizado) diretamente — os gráficos atualizam na hora</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div id="geralModeBox" style="display:none;">
+                  <div class="seg-tabs" id="geralModeSwitch">
+                    <button class="seg-tab" data-gmode="auto">Σ Soma Automática das Equipes</button>
+                    <button class="seg-tab" data-gmode="direct">✏️ Edição Direta no Geral</button>
+                  </div>
+                </div>
+                <button class="btn btn-sm" id="btnRecalcTeamP" title="Preenche a linha P desta visão usando a Regra do Funil">⚡ Recalcular Previstos (P)</button>
+                <button class="btn btn-sm" id="btnQuickAddDay" title="Adicionar +1 dia útil neste mês">+1 Dia Útil</button>
+                <button class="btn btn-sm btn-emerald" id="btnEntryExportCsv">📥 Excel (.csv)</button>
+              </div>
+            </div>
+
+            <div id="entryAutoBanner" style="display:none; margin-bottom:12px;"></div>
+            <div id="entryValidation"></div>
+
+            <!-- MODE A: HORIZONTAL EXCEL GRID -->
+            <div id="entryGridContainer">
+              <div class="excel-grid-scroll">
+                <table class="excel-grid" id="excelGridTable"></table>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:11.5px; color:var(--ink-500);">
+                <span>💡 <strong>Dica:</strong> digite direto nas células de <strong>P</strong> (Previsto) ou <strong>R</strong> (Realizado). Use <code>Tab</code> ou <code>Enter</code> para avançar para o próximo dia.</span>
+                <span>Marcos semanais destacados em verde escuro (S1, S2, S3) e fechamento em vermelho (FIM).</span>
+              </div>
+            </div>
+
+            <!-- MODE B: SINGLE DAY VERTICAL VIEW -->
+            <div id="entrySingleContainer" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                <div style="font-size:11.5px; font-weight:800; color:var(--ink-500); text-transform:uppercase; letter-spacing:0.05em;">
+                  Selecione o Dia Útil (bolinha verde = já tem realizado)
+                </div>
+                <div class="seg-tabs" id="singleInputModeSwitch">
+                  <button class="seg-tab active" data-mode="cumulative">Digitar Acumulado (= Excel)</button>
+                  <button class="seg-tab" data-mode="daily">Digitar Só o Dia (+)</button>
+                </div>
+              </div>
+
+              <div class="day-chips" id="entryDayChips"></div>
+
+              <form id="singleEntryForm" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="excel-entry-wrap">
+                  <table class="excel-entry-table">
+                    <thead>
+                      <tr>
+                        <th>Indicador (Ordem do Excel)</th>
+                        <th class="num" id="thSinglePrev">Dia Anterior</th>
+                        <th class="num">Previsto (P) — Editável</th>
+                        <th class="num" id="thSingleInput">Realizado (R)</th>
+                        <th>Status ao Vivo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="singleEntryBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="field">
+                  <label for="f_obs">Observação do dia <small style="font-weight:500;">(opcional — ex.: Feirão Caixa, pendência FGTS...)</small></label>
+                  <input type="text" id="f_obs" placeholder="Anote qualquer evento relevante deste dia (opcional)" />
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-danger" id="btnClearDay">Limpar Realizado (R) deste Dia</button>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn" id="btnSaveAndNext">Salvar e Próximo Dia →</button>
+                    <button type="submit" class="btn btn-emerald">✓ Salvar Dia</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3: EQUIPES, MESES (DIAS ÚTEIS) & REGRA DO FUNIL
+             ============================================================ -->
+        <section class="view-panel" id="view-setup">
+          <!-- CARD 1: CADASTRO DE EQUIPES E PROMOTORES -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">1. Cadastro de Equipes e Quantidade de Promotores</div>
+                <div class="card-sub">As equipes cadastradas aqui aparecem automaticamente nas abas de Lançamento Diário e nos Gráficos</div>
+              </div>
+              <button class="btn btn-emerald" id="btnSaveTeams">✓ Salvar Alterações nas Equipes</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="teamsSetupTable"></table>
+            </div>
+
+            <form id="addTeamForm" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-strong);">
+              <div class="field" style="flex:1; min-width:200px;">
+                <label for="nt_name">Nova Equipe</label>
+                <input type="text" id="nt_name" placeholder="Ex.: Equipe Frevo" required />
+              </div>
+              <div class="field" style="width:150px;">
+                <label for="nt_team">Qtd. Promotores</label>
+                <input type="number" id="nt_team" min="1" max="100" value="4" required />
+              </div>
+              <button type="submit" class="btn btn-primary">+ Adicionar Equipe</button>
+            </form>
+          </div>
+
+          <!-- CARD 2: MESES & QUANTIDADE DE DIAS ÚTEIS -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">2. Criar Novo Mês e Quantidade de Dias Úteis</div>
+                  <div class="card-sub">Escolha gerar pelo calendário real ou pela quantidade livre de dias úteis</div>
+                </div>
+                <div class="seg-tabs" id="monthCreateModeSwitch">
+                  <button type="button" class="seg-tab active" data-cmode="calendar">Por Calendário</button>
+                  <button type="button" class="seg-tab" data-cmode="count">Qtd. de Dias Úteis</button>
+                </div>
+              </div>
+
+              <form id="newMonthForm" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="nm_name">Nome do Mês</label>
+                    <input type="text" id="nm_name" placeholder="Ex.: Janeiro 2027" required />
+                  </div>
+                  <div class="field">
+                    <label for="nm_ym">Código (AAAA-MM)</label>
+                    <input type="text" id="nm_ym" placeholder="2027-01" value="2027-01" required />
+                  </div>
+                </div>
+
+                <!-- Calendar inputs -->
+                <div id="nmCalendarFields" style="display:flex; flex-direction:column; gap:10px;">
+                  <div class="grid-2">
+                    <div class="field">
+                      <label for="nm_start">Dia Inicial</label>
+                      <input type="number" id="nm_start" min="1" max="15" value="4" />
+                    </div>
+                    <div class="field">
+                      <label for="nm_limit">Dia Limite (Fechamento)</label>
+                      <input type="number" id="nm_limit" min="10" max="31" value="25" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="nm_holidays">Feriados / Dias sem expediente (opcional, separados por vírgula)</label>
+                    <input type="text" id="nm_holidays" placeholder="Ex.: 1, 20" />
+                  </div>
+                </div>
+
+                <!-- Free count inputs -->
+                <div id="nmCountFields" style="display:none; flex-direction:column; gap:10px;">
+                  <div class="field">
+                    <label for="nm_count">Quantidade de Dias Úteis do Mês</label>
+                    <input type="number" id="nm_count" min="4" max="31" value="17" />
+                    <small>Cria exatamente a quantidade informada (Dia 01 até Dia N), já distribuindo os 4 marcos semanais.</small>
+                  </div>
+                </div>
+
+                <div class="alert-inline alert-blue" id="nmPreviewBox" style="font-size:12px;"></div>
+                <button type="submit" class="btn btn-primary" style="align-self:flex-start;">+ Criar Mês com Previstos (P)</button>
+              </form>
+            </div>
+
+            <!-- Manage Existing Months & Days -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Meses Criados & Editar Dias Úteis</div>
+                  <div class="card-sub">Ajuste a quantidade de dias úteis ou os 4 marcos semanais de qualquer mês</div>
+                </div>
+              </div>
+
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table class="data-table" id="monthsListTable"></table>
+              </div>
+
+              <div style="background:#f8fafc; border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 14px;" id="editMonthDaysBox">
+                <div style="font-size:12.5px; font-weight:800; margin-bottom:8px;" id="editMonthDaysTitle">Ajustar Dias Úteis</div>
+                <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                  <div class="field">
+                    <label for="em_days_csv">Dias Úteis (números separados por vírgula)</label>
+                    <input type="text" id="em_days_csv" />
+                  </div>
+                  <div class="field">
+                    <label for="em_weekly_csv">4 Marcos Semanais (Sem 1, Sem 2, Sem 3, Fim)</label>
+                    <input type="text" id="em_weekly_csv" />
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary" id="btnSaveMonthDays">✓ Salvar Dias e Marcos</button>
+                  <button type="button" class="btn btn-sm" id="btnQuickSet17">Usar 17 dias (1 a 17)</button>
+                  <button type="button" class="btn btn-sm" id="btnQuickSet20">Usar 20 dias (1 a 20)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3: MOTOR DA REGRA DO FUNIL (AUTO-CÁLCULO DOS PREVISTOS P) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">3. Regra do Funil & Geração Automática dos Previstos (P)</div>
+                <div class="card-sub">Configure as metas globais e taxas da operação — o sistema calcula e distribui os Previstos (P) proporcionalmente aos promotores de cada equipe</div>
+              </div>
+              <div class="inline-field">
+                <label for="ruleMonthSel">Aplicar no Mês:</label>
+                <select id="ruleMonthSel"></select>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="r_cad">1. Cadastros (Meta Total)</label>
+                <input type="number" id="r_cad" min="0" value="2500" />
+              </div>
+              <div class="field">
+                <label for="r_mont">2/3. Montados = Avaliados</label>
+                <input type="number" id="r_mont" min="1" value="388" />
+              </div>
+              <div class="field">
+                <label for="r_aprov_rate">4/5. Taxa Aprovação (%)</label>
+                <input type="number" id="r_aprov_rate" min="1" max="100" value="40" />
+                <small id="r_aprov_calc">Resulta em 155 Aprovados / Lotes</small>
+              </div>
+              <div class="field">
+                <label for="r_cont">6. Meta Final Contratados</label>
+                <input type="number" id="r_cont" min="1" value="136" />
+                <small>Após perdas naturais (desistência + restrição)</small>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="r_desist">Taxa Desistência Premissa (%)</label>
+                <input type="number" id="r_desist" min="0" max="100" value="25" />
+              </div>
+              <div class="field">
+                <label for="r_restr">Taxa Restrição Premissa (%)</label>
+                <input type="number" id="r_restr" min="0" max="100" value="11" />
+              </div>
+              <div class="field">
+                <label for="r_w1">Contratos: 1ª Sem / 2ª Sem</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="r_w1" min="0" value="22" style="width:50%;" title="1ª Semana" />
+                  <input type="number" id="r_w2" min="0" value="52" style="width:50%;" title="2ª Semana" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="r_w3">Contratos: 3ª Sem / Fechamento</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="r_w3" min="0" value="90" style="width:50%;" title="3ª Semana" />
+                  <input type="number" id="r_w4" min="0" value="136" style="width:50%;" title="Fechamento" />
+                </div>
+              </div>
+            </div>
+
+            <div class="formula-box" id="ruleFormulaPreview" style="margin-bottom:12px;"></div>
+
+            <div class="table-wrap" style="margin-bottom:14px;">
+              <table class="data-table" id="ruleSplitPreviewTable"></table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span style="font-size:12px; color:var(--ink-500);">Ao aplicar, todos os <strong>Realizados (R)</strong> já digitados são preservados — apenas a curva de <strong>Previstos (P)</strong> é recalculada.</span>
+              <button type="button" class="btn btn-emerald" id="btnApplyFunnelRule">⚡ Aplicar Regra e Gerar Previstos (P) do Mês</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: HISTÓRICO MENSAL
+             ============================================================ -->
+        <section class="view-panel" id="view-history">
+          <div class="grid-4" id="histSummaryKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="histChartTitle">Histórico Caruá — 17 Meses Fechados (Jul/25 a Nov/26)</div>
+                <div class="card-sub">Base histórica real da operação para calibrar metas e expectativas</div>
+              </div>
+              <div class="seg-tabs" id="histMetricTabs">
+                <button class="seg-tab active" data-metric="cont">Contratos</button>
+                <button class="seg-tab" data-metric="mont">Montados</button>
+                <button class="seg-tab" data-metric="aprov">Aprovados</button>
+              </div>
+            </div>
+            <svg id="svgHistChart" class="chart-svg" viewBox="0 0 1000 260"></svg>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tabela Consolidada do Histórico (Caruá: Jul/25 – Nov/26)</div>
+                <div class="card-sub">Taxas reais de aproveitamento, desistência e atingimento de meta</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="histTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 5: BACKUP & EXCEL
+             ============================================================ -->
+        <section class="view-panel" id="view-portability">
+          <div class="alert-inline alert-emerald">
+            <strong>Como salvar na pasta raiz do HTML sem instalar nada:</strong> clique em <strong>💾 Salvar JSON</strong> e escolha a mesma pasta onde está o arquivo <code>painel-metas-imobiliaria.html</code> (ex.: <code>dados-metas.json</code>). Enquanto a aba estiver aberta, as alterações também gravam direto nesse arquivo! Ao abrir em outro dia ou outro PC, basta clicar em <strong>📂 Carregar JSON</strong> e escolher o arquivo salvo.
+          </div>
+
+          <div class="grid-3">
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="card-title">1. Salvar e Carregar Dados (.json)</div>
+              <p style="font-size:12.5px; color:var(--ink-700); line-height:1.45;">
+                Salva 100% das equipes, promotores, meses, dias úteis, previstos (P) e realizados (R) no local que você escolher (como a pasta raiz do HTML).
+              </p>
+              <div style="font-size:11.5px; color:var(--ink-500);" id="portabilityFileStatus">Arquivo na sessão: <strong>nenhum vinculado ainda</strong></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+                <button class="btn btn-primary" id="btnExportJson">💾 Salvar JSON (Escolher Pasta)</button>
+                <button class="btn" id="btnImportJsonBtn">📂 Carregar JSON</button>
+                <input type="file" id="inputImportJson" accept=".json" style="display:none;" />
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="card-title">2. Exportar para Excel (.csv)</div>
+              <p style="font-size:12.5px; color:var(--ink-700); line-height:1.45;">
+                Gera uma planilha <code>.csv</code> no formato exato do Excel (linhas P e R por dia útil) do mês e equipe selecionados.
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+                <button class="btn btn-emerald" id="btnExportCsv">📊 Baixar Excel (.csv)</button>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="card-title">3. Travar Edição (PIN opcional)</div>
+              <p style="font-size:12.5px; color:var(--ink-700); line-height:1.45;">
+                Se a gerente usa o mesmo PC, defina um PIN simples para sair do <strong>Modo Gerente</strong>. Deixe vazio para acesso livre.
+              </p>
+              <div style="display:flex; gap:8px; align-items:center; margin-top:auto;">
+                <input type="text" id="pinInput" placeholder="Ex.: 1234" style="width:110px;" maxlength="8" />
+                <button class="btn" id="btnSavePin">Salvar PIN</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Restaurar Dados Iniciais de Demonstração</div>
+                <div class="card-sub">Volta ao modelo original de Dezembro 2026 (5 equipes, 18 promotores, 17 dias úteis até dia 23 + Histórico Caruá)</div>
+              </div>
+              <button class="btn btn-danger" id="btnResetDemo">↺ Restaurar Padrão Original</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- WhatsApp Modal -->
+  <div class="modal-backdrop" id="waModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;">💬 Resumo Diário Pronto para WhatsApp</strong>
+        <button class="btn btn-sm" id="btnCloseWa">Fechar</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--ink-500);">Texto gerado automaticamente para o mês e visão selecionados. Edite se quiser e copie com 1 clique:</p>
+      <textarea id="waText" class="wa-preview"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-emerald" id="btnCopyWa">📋 Copiar para WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'painel_metas_imobiliaria_v2';
+      const LEGACY_KEY = 'painel_metas_imobiliaria_v1';
+
+      const METRIC_FIELDS = ['cadastros', 'montados', 'avaliados', 'aprovados', 'reversao', 'lotes', 'nato', 'contratados', 'condicionados', 'reprovados', 'desistentes'];
+      const PLANNED_FIELDS = ['cadastros', 'montados', 'avaliados', 'aprovados', 'lotes', 'contratados'];
+
+      const CARUA_HISTORY = [
+        { m: 'Jul/25', montP: 96, montR: 69, avalR: 67, aprovP: 29, aprovR: 32, revR: 0, loteR: 25, natoR: 0, contP: 22, contR: 26, cond: 29, repr: 6, des: 5 },
+        { m: 'Ago/25', montP: 90, montR: 72, avalR: 71, aprovP: 31, aprovR: 31, revR: 0, loteR: 18, natoR: 7, contP: 23, contR: 17, cond: 28, repr: 2, des: 10 },
+        { m: 'Set/25', montP: 97, montR: 79, avalR: 75, aprovP: 38, aprovR: 33, revR: 15, loteR: 25, natoR: 7, contP: 29, contR: 22, cond: 26, repr: 15, des: 7 },
+        { m: 'Out/25', montP: 87, montR: 95, avalR: 95, aprovP: 35, aprovR: 34, revR: 8, loteR: 33, natoR: 3, contP: 27, contR: 26, cond: 68, repr: 22, des: 5 },
+        { m: 'Nov/25', montP: 96, montR: 116, avalR: 117, aprovP: 39, aprovR: 50, revR: 4, loteR: 36, natoR: 2, contP: 39, contR: 25, cond: 46, repr: 21, des: 14 },
+        { m: 'Dez/25', montP: 66, montR: 66, avalR: 71, aprovP: 30, aprovR: 31, revR: 5, loteR: 25, natoR: 1, contP: 28, contR: 32, cond: 22, repr: 16, des: 13 },
+        { m: 'Jan/26', montP: 68, montR: 77, avalR: 76, aprovP: 26, aprovR: 30, revR: 7, loteR: 14, natoR: 2, contP: 16, contR: 7, cond: 25, repr: 14, des: 7 },
+        { m: 'Fev/26', montP: 60, montR: 61, avalR: 61, aprovP: 24, aprovR: 20, revR: 6, loteR: 20, natoR: 14, contP: 33, contR: 20, cond: 23, repr: 18, des: 9 },
+        { m: 'Mar/26', montP: 77, montR: 80, avalR: 78, aprovP: 31, aprovR: 38, revR: 14, loteR: 36, natoR: 17, contP: 28, contR: 29, cond: 36, repr: 8, des: 5 },
+        { m: 'Abr/26', montP: 76, montR: 79, avalR: 80, aprovP: 30, aprovR: 29, revR: 9, loteR: 21, natoR: 14, contP: 28, contR: 20, cond: 30, repr: 22, des: 10 },
+        { m: 'Mai/26', montP: 47, montR: 48, avalR: 53, aprovP: 19, aprovR: 22, revR: 7, loteR: 18, natoR: 11, contP: 17, contR: 17, cond: 16, repr: 13, des: 13 },
+        { m: 'Jun/26', montP: 35, montR: 45, avalR: 45, aprovP: 14, aprovR: 24, revR: 14, loteR: 17, natoR: 15, contP: 10, contR: 15, cond: 12, repr: 10, des: 7 },
+        { m: 'Jul/26', montP: 30, montR: 33, avalR: 32, aprovP: 14, aprovR: 15, revR: 8, loteR: 13, natoR: 0, contP: 8, contR: 9, cond: 10, repr: 7, des: 5 },
+        { m: 'Ago/26', montP: 50, montR: 38, avalR: 38, aprovP: 20, aprovR: 13, revR: 3, loteR: 11, natoR: 0, contP: 15, contR: 8, cond: 16, repr: 11, des: 3 },
+        { m: 'Set/26', montP: 51, montR: 32, avalR: 28, aprovP: 20, aprovR: 11, revR: 4, loteR: 9, natoR: 4, contP: 13, contR: 7, cond: 11, repr: 6, des: 2 },
+        { m: 'Out/26', montP: 53, montR: 43, avalR: 43, aprovP: 24, aprovR: 19, revR: 10, loteR: 17, natoR: 8, contP: 14, contR: 13, cond: 20, repr: 4, des: 6 },
+        { m: 'Nov/26', montP: 60, montR: 33, avalR: 31, aprovP: 23, aprovR: 10, revR: 0, loteR: 19, natoR: 15, contP: 25, contR: 17, cond: 13, repr: 8, des: 2 }
+      ];
+
+      // ============================================================
+      // PLAN GENERATION HELPERS (EXACT EXCEL CURVE + FUNNEL RULE)
+      // ============================================================
+      function generatePlannedMapFromGoals(days, weeklyDays, goalObj, exactMontArr, exactAprovArr) {
+        const n = days.length;
+        const map = {};
+        const wDays = weeklyDays && weeklyDays.length === 4
+          ? weeklyDays
+          : [days[Math.floor((n - 1) * 0.22)], days[Math.floor((n - 1) * 0.5)], days[Math.floor((n - 1) * 0.78)], days[n - 1]];
+        const wCont = goalObj.weeklyCont && goalObj.weeklyCont.length === 4
+          ? goalObj.weeklyCont
+          : [Math.round(goalObj.contratados * 0.162), Math.round(goalObj.contratados * 0.382), Math.round(goalObj.contratados * 0.662), goalObj.contratados];
+
+        days.forEach((d, idx) => {
+          const frac = (idx + 1) / n;
+          const montVal = exactMontArr && exactMontArr.length === n ? exactMontArr[idx] : Math.round(goalObj.montados * frac);
+          const aprovVal = exactAprovArr && exactAprovArr.length === n ? exactAprovArr[idx] : Math.round(goalObj.aprovados * frac);
+          const wIdx = wDays.indexOf(d);
+          map[String(d)] = {
+            cadastros: idx === n - 1 ? goalObj.cadastros : null,
+            montados: montVal,
+            avaliados: montVal,
+            aprovados: aprovVal,
+            lotes: aprovVal,
+            contratados: wIdx >= 0 ? wCont[wIdx] : null
+          };
+        });
+        return map;
+      }
+
+      // Proportional distribution across teams with exact sum balancing
+      function distributeProportionally(total, teams) {
+        const totalV = teams.reduce((a, b) => a + Math.max(1, Number(b.team || 1)), 0);
+        if (totalV === 0 || teams.length === 0) return {};
+        const raw = teams.map((t) => {
+          const exact = (total * Math.max(1, Number(t.team || 1))) / totalV;
+          return { id: t.id, floor: Math.floor(exact), frac: exact - Math.floor(exact), team: t.team };
+        });
+        let rem = total - raw.reduce((a, b) => a + b.floor, 0);
+        const sorted = [...raw].sort((a, b) => (b.frac - a.frac) || (b.team - a.team));
+        const res = {};
+        raw.forEach((r) => res[r.id] = r.floor);
+        for (let i = 0; i < sorted.length && rem > 0; i++) {
+          res[sorted[i].id] += 1;
+          rem--;
+        }
+        return res;
+      }
+
+      function computeTeamGoalsFromRule(rules, teams) {
+        const aprovTotal = Math.round(rules.montadosTotal * (rules.aprovRate / 100));
+        const cadDist = distributeProportionally(rules.cadastrosTotal, teams);
+        const montDist = distributeProportionally(rules.montadosTotal, teams);
+        const aprovDist = distributeProportionally(aprovTotal, teams);
+        const w1Dist = distributeProportionally(rules.weeklyCont[0], teams);
+        const w2Dist = distributeProportionally(rules.weeklyCont[1], teams);
+        const w3Dist = distributeProportionally(rules.weeklyCont[2], teams);
+        const w4Dist = distributeProportionally(rules.weeklyCont[3], teams);
+        const goals = {};
+        teams.forEach((t) => {
+          goals[t.id] = {
+            cadastros: cadDist[t.id] || 0,
+            montados: montDist[t.id] || 0,
+            avaliados: montDist[t.id] || 0,
+            aprovados: aprovDist[t.id] || 0,
+            lotes: aprovDist[t.id] || 0,
+            contratados: w4Dist[t.id] || 0,
+            weeklyCont: [w1Dist[t.id] || 0, w2Dist[t.id] || 0, w3Dist[t.id] || 0, w4Dist[t.id] || 0]
+          };
+        });
+        return { goals, aprovTotal };
+      }
+
+      function buildInitialState() {
+        const projects = [
+          { id: 'carua', name: 'Caruá', team: 4 },
+          { id: 'lampiao', name: 'Lampião', team: 4 },
+          { id: 'gonzagao', name: 'Gonzagão', team: 4 },
+          { id: 'mandacaru', name: 'Mandacaru', team: 3 },
+          { id: 'maracatu', name: 'Maracatu', team: 3 }
+        ];
+        const days = [1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 23];
+        const dayWeekdays = ['T', 'Q', 'Q', 'S', 'S', 'T', 'Q', 'Q', 'S', 'S', 'T', 'Q', 'Q', 'S', 'T', 'Q', 'Q'];
+        const weeklyDays = [4, 11, 18, 23];
+        const rules = {
+          cadastrosTotal: 2500,
+          montadosTotal: 388,
+          aprovRate: 40,
+          desistRate: 25,
+          restrRate: 11,
+          contratadosTotal: 136,
+          weeklyCont: [22, 52, 90, 136]
+        };
+
+        const exactGeralMont = [22, 44, 67, 90, 113, 136, 159, 182, 205, 228, 251, 274, 297, 320, 343, 366, 388];
+        const exactGeralAprov = [9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 100, 109, 119, 128, 137, 146, 155];
+        const exactCaruaMont = [0, 5, 10, 15, 20, 26, 32, 37, 42, 47, 53, 59, 64, 69, 75, 81, 86];
+        const exactCaruaAprov = [0, 2, 4, 6, 8, 11, 13, 15, 17, 20, 22, 24, 26, 28, 30, 32, 34];
+
+        const goals = {
+          carua: { cadastros: 556, montados: 86, avaliados: 86, aprovados: 34, lotes: 34, contratados: 30, weeklyCont: [7, 14, 22, 30] },
+          lampiao: { cadastros: 556, montados: 86, avaliados: 86, aprovados: 34, lotes: 34, contratados: 30, weeklyCont: [5, 12, 20, 30] },
+          gonzagao: { cadastros: 556, montados: 86, avaliados: 86, aprovados: 34, lotes: 34, contratados: 30, weeklyCont: [4, 10, 20, 30] },
+          mandacaru: { cadastros: 416, montados: 65, avaliados: 65, aprovados: 26, lotes: 26, contratados: 23, weeklyCont: [3, 8, 14, 23] },
+          maracatu: { cadastros: 416, montados: 65, avaliados: 65, aprovados: 26, lotes: 26, contratados: 23, weeklyCont: [3, 8, 14, 23] }
+        };
+
+        const planned = {
+          geral: generatePlannedMapFromGoals(days, weeklyDays, {
+            cadastros: 2500, montados: 388, avaliados: 388, aprovados: 155, lotes: 155, contratados: 136,
+            weeklyCont: [22, 52, 90, 136]
+          }, exactGeralMont, exactGeralAprov)
+        };
+        projects.forEach((p) => {
+          planned[p.id] = generatePlannedMapFromGoals(
+            days,
+            weeklyDays,
+            goals[p.id],
+            p.id === 'carua' ? exactCaruaMont : null,
+            p.id === 'carua' ? exactCaruaAprov : null
+          );
+        });
+
+        return {
+          version: 2,
+          pin: '',
+          projects,
+          months: [
+            {
+              id: '2026-12',
+              name: 'Dezembro 2026',
+              mode: 'calendar',
+              deadlineDay: 23,
+              days,
+              dayWeekdays,
+              weeklyDays,
+              geralMode: 'direct', // 'direct' | 'auto'
+              rules,
+              goals,
+              planned,
+              entries: {
+                geral: {
+                  '1': { cadastros: 0, montados: 8, avaliados: 2, aprovados: 2, reversao: 0, lotes: 0, nato: 0, contratados: 0, condicionados: 1, reprovados: 0, desistentes: 0, obs: 'Largada Dez/26 (importado Consolidado)' },
+                  '2': { cadastros: 0, montados: 17, avaliados: 2, aprovados: 2, reversao: 0, lotes: 2, nato: 1, contratados: 0, condicionados: 1, reprovados: 0, desistentes: 0, obs: '15 dossiês aguardando avaliação' }
+                },
+                carua: {
+                  '1': { cadastros: 0, montados: 2, avaliados: 0, aprovados: 1, reversao: 1, lotes: 0, nato: 0, contratados: 0, condicionados: 0, reprovados: 0, desistentes: 0, obs: 'Importado da aba Caruá (01/12)' }
+                }
+              }
+            }
+          ],
+          history: CARUA_HISTORY
+        };
+      }
+
+      // Hydrate v1 or incomplete states smoothly into v2
+      function hydrateState(parsed) {
+        if (!parsed || !Array.isArray(parsed.months) || !Array.isArray(parsed.projects) || parsed.months.length === 0) {
+          return buildInitialState();
+        }
+        parsed.months.forEach((m) => {
+          if (!m.weeklyDays || m.weeklyDays.length < 4) {
+            const n = m.days.length;
+            m.weeklyDays = [m.days[Math.floor((n - 1) * 0.22)], m.days[Math.floor((n - 1) * 0.5)], m.days[Math.floor((n - 1) * 0.78)], m.days[n - 1]];
+          }
+          if (!m.rules) {
+            const sumM = parsed.projects.reduce((a, p) => a + Number((m.goals && m.goals[p.id] && m.goals[p.id].montados) || 0), 0) || 388;
+            const sumC = parsed.projects.reduce((a, p) => a + Number((m.goals && m.goals[p.id] && m.goals[p.id].contratados) || 0), 0) || 136;
+            const sumCad = parsed.projects.reduce((a, p) => a + Number((m.goals && m.goals[p.id] && m.goals[p.id].cadastros) || 0), 0) || 2500;
+            m.rules = {
+              cadastrosTotal: sumCad,
+              montadosTotal: sumM,
+              aprovRate: 40,
+              desistRate: 25,
+              restrRate: 11,
+              contratadosTotal: sumC,
+              weeklyCont: (m.consolidatedOverrides && m.consolidatedOverrides.weeklyCont) || [Math.round(sumC * 0.16), Math.round(sumC * 0.38), Math.round(sumC * 0.66), sumC]
+            };
+          }
+          if (!m.geralMode) {
+            const hasDirectGeral = m.entries && m.entries.geral && Object.keys(m.entries.geral).length > 0;
+            m.geralMode = hasDirectGeral ? 'direct' : 'auto';
+          }
+          if (!m.planned) {
+            m.planned = {};
+            const ov = m.consolidatedOverrides;
+            const geralGoals = ov || {
+              cadastros: m.rules.cadastrosTotal,
+              montados: m.rules.montadosTotal,
+              avaliados: m.rules.montadosTotal,
+              aprovados: Math.round(m.rules.montadosTotal * (m.rules.aprovRate / 100)),
+              lotes: Math.round(m.rules.montadosTotal * (m.rules.aprovRate / 100)),
+              contratados: m.rules.contratadosTotal,
+              weeklyCont: m.rules.weeklyCont
+            };
+            m.planned.geral = generatePlannedMapFromGoals(m.days, m.weeklyDays, geralGoals, ov && ov.exactMontCurve, ov && ov.exactAprovCurve);
+            parsed.projects.forEach((p) => {
+              const pg = (m.goals && m.goals[p.id]) || { cadastros: 0, montados: 0, avaliados: 0, aprovados: 0, lotes: 0, contratados: 0, weeklyCont: [0, 0, 0, 0] };
+              m.planned[p.id] = generatePlannedMapFromGoals(m.days, m.weeklyDays, pg);
+            });
+          }
+          if (!m.entries) m.entries = {};
+          if (!m.dayWeekdays) m.dayWeekdays = m.days.map(() => '');
+        });
+        if (!parsed.history) parsed.history = CARUA_HISTORY;
+        parsed.version = 2;
+        return parsed;
+      }
+
+      const Storage = {
+        load() {
+          try {
+            const rawV2 = localStorage.getItem(STORAGE_KEY);
+            if (rawV2) return hydrateState(JSON.parse(rawV2));
+            const rawV1 = localStorage.getItem(LEGACY_KEY);
+            if (rawV1) return hydrateState(JSON.parse(rawV1));
+            return buildInitialState();
+          } catch {
+            return buildInitialState();
+          }
+        },
+        save(state) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (typeof scheduleAutoFileWrite === 'function') scheduleAutoFileWrite();
+        }
+      };
+
+      // ============================================================
+      // APP STATE
+      // ============================================================
+      let appState = Storage.load();
+      let currentView = 'dashboard';
+
+      // Independent contextual state per view (synced nicely when desired)
+      let activeMonthId = appState.months[0].id;
+      let dashProjectId = 'geral';
+      let entryProjectId = 'geral';
+      let entryLayout = 'grid'; // 'grid' | 'single'
+      let singleDay = appState.months[0].days[1] || appState.months[0].days[0];
+      let singleInputMode = 'cumulative'; // 'cumulative' | 'daily'
+      let dailyChartMetric = 'montados';
+      let teamChartMetric = 'montados';
+      let histChartMetric = 'cont';
+      let monthCreateMode = 'calendar'; // 'calendar' | 'count'
+      let editDaysMonthId = appState.months[0].id;
+      let ruleMonthId = appState.months[0].id;
+
+      // Helpers
+      function getMonthById(id) {
+        return appState.months.find((m) => m.id === id) || appState.months[0];
+      }
+      function getMonth() { return getMonthById(activeMonthId); }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function markSavedBadge(fileName) {
+        const el = document.getElementById('entrySaveStatus');
+        if (!el) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = fileName
+          ? `✓ Salvo em ${fileName} (${hh}:${mm}:${ss})`
+          : `✓ Salvo às ${hh}:${mm}:${ss}`;
+      }
+
+      const tooltip = document.getElementById('tooltip');
+      function showTip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.opacity = '1';
+        const pad = 12;
+        const r = tooltip.getBoundingClientRect();
+        let x = evt.clientX + pad;
+        let y = evt.clientY - r.height - pad;
+        if (x + r.width > window.innerWidth - 10) x = evt.clientX - r.width - pad;
+        if (y < 10) y = evt.clientY + pad;
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+      }
+      function hideTip() { tooltip.style.opacity = '0'; }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      }
+
+      function fmtNum(n) { return Math.round(Number(n || 0)).toLocaleString('pt-BR'); }
+      function fmtDec(n) { return Number(n || 0).toFixed(1).replace('.', ','); }
+
+      // ============================================================
+      // DATA RESOLUTION ENGINE (P & R — DIRECT OR AUTO-SUM)
+      // ============================================================
+      function ensurePlannedSlot(month, projId, day) {
+        if (!month.planned) month.planned = {};
+        if (!month.planned[projId]) month.planned[projId] = {};
+        const dk = String(day);
+        if (!month.planned[projId][dk]) {
+          month.planned[projId][dk] = { cadastros: null, montados: null, avaliados: null, aprovados: null, lotes: null, contratados: null };
+        }
+        return month.planned[projId][dk];
+      }
+
+      function ensureEntrySlot(month, projId, day) {
+        if (!month.entries) month.entries = {};
+        if (!month.entries[projId]) month.entries[projId] = {};
+        const dk = String(day);
+        if (!month.entries[projId][dk]) {
+          const obj = { obs: '' };
+          METRIC_FIELDS.forEach((f) => obj[f] = null);
+          month.entries[projId][dk] = obj;
+        }
+        return month.entries[projId][dk];
+      }
+
+      function hasAnyRealizedValue(row) {
+        if (!row) return false;
+        return METRIC_FIELDS.some((f) => row[f] !== null && row[f] !== undefined && row[f] !== '');
+      }
+
+      // Raw planned map per day (keeps null where cell is blank, for Excel display)
+      function getRawPlannedMap(month, projId) {
+        if (projId !== 'geral' || month.geralMode === 'direct') {
+          return (month.planned && month.planned[projId]) || {};
+        }
+        // Auto-sum across all teams for each day & field
+        const summed = {};
+        month.days.forEach((d) => {
+          const dk = String(d);
+          const row = {};
+          PLANNED_FIELDS.forEach((f) => {
+            let hasVal = false;
+            let total = 0;
+            appState.projects.forEach((p) => {
+              const v = month.planned && month.planned[p.id] && month.planned[p.id][dk] ? month.planned[p.id][dk][f] : null;
+              if (v !== null && v !== undefined && v !== '') {
+                hasVal = true;
+                total += Number(v);
+              }
+            });
+            row[f] = hasVal ? total : null;
+          });
+          summed[dk] = row;
+        });
+        return summed;
+      }
+
+      // Smooth interpolated planned curve (for charts, KPIs, and day comparison)
+      function getEffectivePlannedCurve(month, projId) {
+        const raw = getRawPlannedMap(month, projId);
+        const days = month.days;
+        const curve = {};
+        days.forEach((d) => { curve[d] = {}; });
+
+        PLANNED_FIELDS.forEach((f) => {
+          const known = [];
+          days.forEach((d, idx) => {
+            const v = raw[String(d)] ? raw[String(d)][f] : null;
+            if (v !== null && v !== undefined && v !== '') known.push({ idx, val: Number(v) });
+          });
+
+          if (known.length === 0) {
+            days.forEach((d) => { curve[d][f] = 0; });
+            return;
+          }
+
+          days.forEach((d, idx) => {
+            const exact = known.find((k) => k.idx === idx);
+            if (exact) {
+              curve[d][f] = exact.val;
+              return;
+            }
+            // Find prev and next known points for clean linear interpolation
+            let prev = null, next = null;
+            for (const k of known) {
+              if (k.idx < idx) prev = k;
+              if (k.idx > idx && !next) next = k;
+            }
+            if (!prev && next) {
+              curve[d][f] = Math.round(((idx + 1) / (next.idx + 1)) * next.val);
+            } else if (prev && next) {
+              const t = (idx - prev.idx) / Math.max(1, next.idx - prev.idx);
+              curve[d][f] = Math.round(prev.val + t * (next.val - prev.val));
+            } else if (prev) {
+              curve[d][f] = prev.val;
+            } else {
+              curve[d][f] = 0;
+            }
+          });
+        });
+        return curve;
+      }
+
+      // Final month goals read straight from the editable planned curve!
+      function getFinalGoalsFromPlanned(month, projId) {
+        const curve = getEffectivePlannedCurve(month, projId);
+        const lastDay = month.days[month.days.length - 1];
+        const end = curve[lastDay] || {};
+        const wDays = month.weeklyDays || [];
+        const weeklyCont = wDays.map((wd) => (curve[wd] ? curve[wd].contratados : 0));
+        return {
+          cadastros: end.cadastros || 0,
+          montados: end.montados || 0,
+          avaliados: end.avaliados || 0,
+          aprovados: end.aprovados || 0,
+          lotes: end.lotes || 0,
+          contratados: end.contratados || 0,
+          weeklyCont: weeklyCont.length === 4 ? weeklyCont : [0, 0, 0, end.contratados || 0]
+        };
+      }
+
+      // Raw realized entries map (keeps null for blank cells on grid)
+      function getRawRealizedMap(month, projId) {
+        if (projId !== 'geral' || month.geralMode === 'direct') {
+          return (month.entries && month.entries[projId]) || {};
+        }
+        // Auto-sum across all teams (carrying forward each team's last entered value up to day d)
+        const summed = {};
+        const activeDays = new Set();
+        appState.projects.forEach((p) => {
+          const pm = (month.entries && month.entries[p.id]) || {};
+          Object.keys(pm).forEach((dk) => {
+            if (hasAnyRealizedValue(pm[dk])) activeDays.add(Number(dk));
+          });
+        });
+
+        Array.from(activeDays).sort((a, b) => a - b).forEach((d) => {
+          const row = { obs: '' };
+          METRIC_FIELDS.forEach((f) => row[f] = 0);
+          appState.projects.forEach((p) => {
+            const pm = (month.entries && month.entries[p.id]) || {};
+            const pDays = Object.keys(pm).map(Number).filter((x) => x <= d && hasAnyRealizedValue(pm[String(x)])).sort((a, b) => a - b);
+            if (pDays.length > 0) {
+              const last = pm[String(pDays[pDays.length - 1])];
+              METRIC_FIELDS.forEach((f) => { row[f] += Number(last[f] || 0); });
+            }
+          });
+          summed[String(d)] = row;
+        });
+        return summed;
+      }
+
+      function getLatestSnapshot(month, projId) {
+        const rawMap = getRawRealizedMap(month, projId);
+        const daysFilled = Object.keys(rawMap)
+          .map(Number)
+          .filter((d) => month.days.includes(d) && hasAnyRealizedValue(rawMap[String(d)]))
+          .sort((a, b) => a - b);
+
+        // Normalize carried-forward values per day for charts & snapshot
+        const map = {};
+        const running = {};
+        METRIC_FIELDS.forEach((f) => running[f] = 0);
+        daysFilled.forEach((d) => {
+          const src = rawMap[String(d)];
+          const out = { obs: src.obs || '' };
+          METRIC_FIELDS.forEach((f) => {
+            if (src[f] !== null && src[f] !== undefined && src[f] !== '') {
+              running[f] = Number(src[f]);
+            }
+            out[f] = running[f];
+          });
+          map[String(d)] = out;
+        });
+
+        const origin = projId !== 'geral' ? 'individual' : (month.geralMode === 'auto' ? 'auto-sum' : 'direct-geral');
+        if (daysFilled.length === 0) {
+          const empty = {};
+          METRIC_FIELDS.forEach((f) => empty[f] = 0);
+          return { lastDay: null, lastDayIdx: -1, values: empty, daysFilled: [], origin, map };
+        }
+        const lastDay = daysFilled[daysFilled.length - 1];
+        const lastDayIdx = month.days.indexOf(lastDay);
+        return { lastDay, lastDayIdx, values: map[String(lastDay)], daysFilled, origin, map };
+      }
+
+      // ============================================================
+      // SHARED CONTEXT UI RENDERERS
+      // ============================================================
+      function renderMonthSelect(selectElId, selectedId) {
+        const el = document.getElementById(selectElId);
+        if (!el) return;
+        el.innerHTML = appState.months.map((m) =>
+          `<option value="${m.id}" ${m.id === selectedId ? 'selected' : ''}>${m.name} (${m.days.length} dias úteis)</option>`
+        ).join('');
+      }
+
+      function renderTeamPills(containerId, activeProjId, onPick) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const totalV = appState.projects.reduce((a, b) => a + Number(b.team || 0), 0);
+        let html = `<button type="button" class="team-pill ${activeProjId === 'geral' ? 'active' : ''}" data-pid="geral">Consolidado Geral <span class="pill-cnt">${totalV}</span></button>`;
+        appState.projects.forEach((p) => {
+          html += `<button type="button" class="team-pill ${activeProjId === p.id ? 'active' : ''}" data-pid="${p.id}">${p.name} <span class="pill-cnt">${p.team}</span></button>`;
+        });
+        el.innerHTML = html;
+        el.querySelectorAll('.team-pill').forEach((btn) => {
+          btn.addEventListener('click', () => onPick(btn.dataset.pid));
+        });
+      }
+
+      function updateHeaderMeta(view) {
+        const titles = {
+          dashboard: ['📊 Gráficos & Painel Gerencial', 'Leitura executiva automática: funil, curva diária P×R, comparativo de equipes e alavancas'],
+          entry: ['✏️ Lançamento Diário (Grade Excel)', 'Preencha Previstos (P) e Realizados (R) por equipe e por dia útil'],
+          setup: ['👥 Equipes, Meses & Regra do Funil', 'Cadastre equipes e promotores, crie meses com dias úteis e gere os Previstos (P)'],
+          history: ['📈 Histórico Mensal (Referência Caruá)', '17 meses fechados de histórico real para calibrar metas e expectativas'],
+          portability: ['💾 Backup, Portabilidade & Excel', 'Leve seus dados para outro computador sem instalar nada ou exporte para Excel']
+        };
+        const [t, s] = titles[view] || titles.dashboard;
+        document.getElementById('headerPageTitle').textContent = t;
+        document.getElementById('headerPageSub').textContent = s;
+      }
+
+      // ============================================================
+      // VIEW 1: GRÁFICOS & PAINEL GERENCIAL
+      // ============================================================
+      function semClass(pct) {
+        if (pct >= 95) return { card: 'sem-green', badge: 'badge-green', color: '#059669', label: 'No Ritmo' };
+        if (pct >= 70) return { card: 'sem-amber', badge: 'badge-amber', color: '#d97706', label: 'Atenção' };
+        return { card: 'sem-red', badge: 'badge-red', color: '#dc2626', label: 'Abaixo' };
+      }
+
+      function renderDashboard() {
+        const month = getMonth();
+        if (dashProjectId !== 'geral' && !appState.projects.some((p) => p.id === dashProjectId)) {
+          dashProjectId = 'geral';
+        }
+
+        renderMonthSelect('dashMonthSel', activeMonthId);
+        renderTeamPills('dashTeamPills', dashProjectId, (pid) => {
+          dashProjectId = pid;
+          renderDashboard();
+        });
+
+        const planned = getEffectivePlannedCurve(month, dashProjectId);
+        const goals = getFinalGoalsFromPlanned(month, dashProjectId);
+        const snap = getLatestSnapshot(month, dashProjectId);
+        const v = snap.values;
+
+        const totalPromotores = appState.projects.reduce((a, b) => a + Number(b.team || 0), 0);
+        const curTeamObj = appState.projects.find((p) => p.id === dashProjectId);
+        const projName = dashProjectId === 'geral'
+          ? `Consolidado Geral (${appState.projects.length} equipes · ${totalPromotores} promotores)`
+          : `Equipe ${curTeamObj ? curTeamObj.name : ''} (${curTeamObj ? curTeamObj.team : 0} promotores)`;
+
+        const totalDays = month.days.length;
+        const elapsedDays = snap.lastDayIdx >= 0 ? snap.lastDayIdx + 1 : 0;
+        const remainDays = Math.max(0, totalDays - elapsedDays);
+        const refDay = snap.lastDay || month.days[0];
+        const planToday = planned[refDay] || { cadastros: 0, montados: 0, avaliados: 0, aprovados: 0, lotes: 0, contratados: 0 };
+
+        const montPctToday = planToday.montados > 0 ? (v.montados / planToday.montados) * 100 : 100;
+        const aprovPctToday = planToday.aprovados > 0 ? (v.aprovados / planToday.aprovados) * 100 : 100;
+        const healthAvg = elapsedDays === 0 ? 100 : (montPctToday + aprovPctToday) / 2;
+        const bannerState = elapsedDays === 0
+          ? { cls: 'status-amber', txt: 'Aguardando 1º lançamento do mês' }
+          : healthAvg >= 95
+            ? { cls: 'status-green', txt: 'Operação no Ritmo da Meta' }
+            : healthAvg >= 65
+              ? { cls: 'status-amber', txt: 'Ritmo em Atenção — Acelerar Esteira' }
+              : { cls: 'status-red', txt: 'Alerta de Ritmo — Ação Imediata' };
+
+        const lastDayLabel = month.days[month.days.length - 1];
+        document.getElementById('dashBanner').innerHTML = `
+          <div class="banner-left">
+            <h1>${month.name} · ${projName}</h1>
+            <p>${elapsedDays > 0
+              ? `Atualizado até <strong>Dia ${String(snap.lastDay).padStart(2, '0')}</strong> (Dia útil ${elapsedDays} de ${totalDays}) · Faltam <strong>${remainDays} dias úteis</strong> para o fechamento (Dia ${lastDayLabel})`
+              : `Mês configurado com <strong>${totalDays} dias úteis</strong> até o fechamento (Dia ${lastDayLabel})`}</p>
+          </div>
+          <div class="status-pill ${bannerState.cls}">● ${bannerState.txt}</div>
+        `;
+
+        // Operational Alerts
+        const alerts = [];
+        const filaAval = Math.max(0, v.montados - v.avaliados);
+        if (filaAval >= 3) {
+          alerts.push(`<div class="alert-inline alert-red"><strong>⚠️ Fila de Avaliação Parada:</strong> Existem <strong>${filaAval} dossiês montados</strong> aguardando avaliação de crédito (${v.montados} montados vs. ${v.avaliados} avaliados).</div>`);
+        }
+        const filaLote = Math.max(0, v.aprovados - v.lotes);
+        if (filaLote >= 3) {
+          alerts.push(`<div class="alert-inline alert-amber"><strong>🏠 Aprovados sem Lote:</strong> Há <strong>${filaLote} clientes aprovados</strong> sem escolha de casa/lote — risco de desistência se demorar.</div>`);
+        }
+        document.getElementById('dashAlerts').innerHTML = alerts.join('');
+
+        // Origin badge
+        const originBadge = document.getElementById('dashOriginBadge');
+        if (dashProjectId === 'geral') {
+          originBadge.textContent = snap.origin === 'auto-sum' ? 'Soma automática das equipes' : 'Consolidado direto (editável)';
+        } else {
+          originBadge.textContent = `Visão individual · ${curTeamObj ? curTeamObj.name : ''}`;
+        }
+
+        // 4 KPI Cards
+        const sMont = elapsedDays > 0 ? semClass(montPctToday) : semClass(100);
+        const avalRateOfMont = v.montados > 0 ? (v.avaliados / v.montados) * 100 : (elapsedDays === 0 ? 100 : 0);
+        const sAval = semClass(avalRateOfMont);
+        const sAprov = elapsedDays > 0 ? semClass(aprovPctToday) : semClass(100);
+
+        const wDays = month.weeklyDays || [month.days[0], month.days[0], month.days[0], lastDayLabel];
+        const wCont = goals.weeklyCont;
+        let nextWeekIdx = wDays.findIndex((wd) => wd >= refDay);
+        if (nextWeekIdx < 0) nextWeekIdx = 3;
+        const weekTarget = wCont[nextWeekIdx] || goals.contratados;
+        const weekDay = wDays[nextWeekIdx] || lastDayLabel;
+        const contPctWeek = weekTarget > 0 ? (v.contratados / weekTarget) * 100 : 100;
+        const sCont = elapsedDays === 0 ? semClass(100) : semClass(contPctWeek);
+        const aprovRateReal = v.avaliados > 0 ? (v.aprovados / v.avaliados) * 100 : 0;
+        const targetAprovRate = (month.rules && month.rules.aprovRate) || 40;
+
+        document.getElementById('dashKpis').innerHTML = `
+          <div class="kpi-card ${sMont.card}">
+            <div class="kpi-top">
+              <span class="kpi-name">Montados</span>
+              <span class="badge ${sMont.badge}">${elapsedDays ? `${Math.round(montPctToday)}% do dia` : 'Sem dados'}</span>
+            </div>
+            <div class="kpi-big"><strong>${fmtNum(v.montados)}</strong><span>/ ${fmtNum(goals.montados)} meta</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, (v.montados / Math.max(1, goals.montados)) * 100)}%; background:${sMont.color};"></div></div>
+            <div class="kpi-foot">Previsto até Dia ${refDay}: <strong>${fmtNum(planToday.montados)}</strong> (${v.montados - planToday.montados >= 0 ? '+' : ''}${v.montados - planToday.montados})</div>
+          </div>
+
+          <div class="kpi-card ${sAval.card}">
+            <div class="kpi-top">
+              <span class="kpi-name">Avaliados</span>
+              <span class="badge ${sAval.badge}">${filaAval > 0 ? `${filaAval} na fila` : 'Fila zerada'}</span>
+            </div>
+            <div class="kpi-big"><strong>${fmtNum(v.avaliados)}</strong><span>/ ${fmtNum(goals.avaliados)} meta</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, (v.avaliados / Math.max(1, goals.avaliados)) * 100)}%; background:${sAval.color};"></div></div>
+            <div class="kpi-foot">Escoamento da fila: <strong>${v.montados > 0 ? `${Math.round(avalRateOfMont)}%` : '—'}</strong> dos montados</div>
+          </div>
+
+          <div class="kpi-card ${sAprov.card}">
+            <div class="kpi-top">
+              <span class="kpi-name">Aprovados</span>
+              <span class="badge ${sAprov.badge}">${elapsedDays ? `${Math.round(aprovPctToday)}% do dia` : 'Sem dados'}</span>
+            </div>
+            <div class="kpi-big"><strong>${fmtNum(v.aprovados)}</strong><span>/ ${fmtNum(goals.aprovados)} meta</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, (v.aprovados / Math.max(1, goals.aprovados)) * 100)}%; background:${sAprov.color};"></div></div>
+            <div class="kpi-foot">Previsto Dia ${refDay}: <strong>${fmtNum(planToday.aprovados)}</strong> · Aprov./Aval.: <strong>${v.avaliados > 0 ? `${fmtDec(aprovRateReal)}%` : '—'}</strong> (alvo ${targetAprovRate}%)</div>
+          </div>
+
+          <div class="kpi-card ${sCont.card}">
+            <div class="kpi-top">
+              <span class="kpi-name">Contratados (Caixa)</span>
+              <span class="badge ${sCont.badge}">Sem ${nextWeekIdx + 1} (Dia ${weekDay}): ${weekTarget}</span>
+            </div>
+            <div class="kpi-big"><strong>${fmtNum(v.contratados)}</strong><span>/ ${fmtNum(goals.contratados)} meta</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, (v.contratados / Math.max(1, goals.contratados)) * 100)}%; background:${sCont.color};"></div></div>
+            <div class="kpi-foot">Faltam <strong>${Math.max(0, weekTarget - v.contratados)}</strong> p/ Sem ${nextWeekIdx + 1} · <strong>${Math.max(0, goals.contratados - v.contratados)}</strong> p/ fechar</div>
+          </div>
+        `;
+
+        // Live Funnel
+        const funnelSteps = [
+          { label: '1. Cadastros', val: v.cadastros, goal: goals.cadastros, color: '#1e3a8a' },
+          { label: '2. Montados', val: v.montados, goal: goals.montados, color: '#2563eb' },
+          { label: '3. Avaliados', val: v.avaliados, goal: goals.avaliados, color: '#0284c7' },
+          { label: '4. Aprovados', val: v.aprovados, goal: goals.aprovados, color: '#0d9488' },
+          { label: '5. Lotes', val: v.lotes, goal: goals.lotes, color: '#059669' },
+          { label: '6. Contratados', val: v.contratados, goal: goals.contratados, color: '#047857' }
+        ];
+
+        document.getElementById('dashFunnel').innerHTML = funnelSteps.map((s) => {
+          const pct = s.goal > 0 ? Math.min(100, (s.val / s.goal) * 100) : 0;
+          return `
+            <div class="funnel-item">
+              <strong>${s.label}</strong>
+              <div class="funnel-bar-bg">
+                <div class="funnel-bar-val" style="width:${Math.max(8, pct)}%; background:${s.color};">${fmtNum(s.val)}</div>
+              </div>
+              <span style="text-align:right; color:var(--ink-700); font-weight:700;">${Math.round(pct)}% <small style="color:var(--ink-400);">/ ${fmtNum(s.goal)}</small></span>
+            </div>
+          `;
+        }).join('');
+
+        // Pace Calculator
+        const effRemain = Math.max(1, remainDays);
+        const needMont = Math.max(0, goals.montados - v.montados) / effRemain;
+        const needAprov = Math.max(0, goals.aprovados - v.aprovados) / effRemain;
+        const needCont = Math.max(0, goals.contratados - v.contratados) / effRemain;
+        const curMontPace = elapsedDays > 0 ? v.montados / elapsedDays : 0;
+        const curAprovPace = elapsedDays > 0 ? v.aprovados / elapsedDays : 0;
+
+        document.getElementById('paceSubtitle').textContent = remainDays > 0
+          ? `Baseado nos ${remainDays} dias úteis restantes até o fechamento (Dia ${lastDayLabel})`
+          : `Prazo limite atingido (Dia ${lastDayLabel})`;
+
+        document.getElementById('dashPace').innerHTML = `
+          <div class="pace-item">
+            <div class="pace-left">
+              <strong>Montados por dia útil</strong>
+              <span>Ritmo atual: ${fmtDec(curMontPace)}/dia · Faltam ${Math.max(0, goals.montados - v.montados)}</span>
+            </div>
+            <div class="pace-right">
+              <strong>${fmtDec(needMont)}/dia</strong>
+              <span>Alvo inicial: ${fmtDec(goals.montados / Math.max(1, totalDays))}/dia</span>
+            </div>
+          </div>
+          <div class="pace-item">
+            <div class="pace-left">
+              <strong>Aprovados por dia útil</strong>
+              <span>Ritmo atual: ${fmtDec(curAprovPace)}/dia · Faltam ${Math.max(0, goals.aprovados - v.aprovados)}</span>
+            </div>
+            <div class="pace-right">
+              <strong>${fmtDec(needAprov)}/dia</strong>
+              <span>Alvo inicial: ${fmtDec(goals.aprovados / Math.max(1, totalDays))}/dia</span>
+            </div>
+          </div>
+          <div class="pace-item">
+            <div class="pace-left">
+              <strong>Contratos por dia útil</strong>
+              <span>Faltam ${Math.max(0, goals.contratados - v.contratados)} assinaturas até o fechamento</span>
+            </div>
+            <div class="pace-right">
+              <strong style="color:var(--emerald);">${fmtDec(needCont)}/dia</strong>
+              <span>Marcos: ${wCont.join(' → ')}</span>
+            </div>
+          </div>
+        `;
+
+        // Chart 1: Daily SVG Curve
+        renderDailyChart(month, planned, snap);
+
+        // Chart 2: Team Comparison (Consolidated only)
+        const compCard = document.getElementById('teamComparisonCard');
+        if (dashProjectId === 'geral') {
+          compCard.style.display = 'block';
+          renderTeamComparison(month, goals, v, snap);
+        } else {
+          compCard.style.display = 'none';
+        }
+
+        // Quality & Credit Cards (Reversão, Condicionado, Reprovado, Desistentes)
+        const revPct = v.aprovados > 0 ? (v.reversao / v.aprovados) * 100 : 0;
+        const condPct = v.avaliados > 0 ? (v.condicionados / v.avaliados) * 100 : 0;
+        const reprPct = v.avaliados > 0 ? (v.reprovados / v.avaliados) * 100 : 0;
+        const desPct = v.aprovados > 0 ? (v.desistentes / v.aprovados) * 100 : 0;
+        const desistCap = (month.rules && month.rules.desistRate) || 25;
+
+        document.getElementById('dashQuality').innerHTML = `
+          <div class="card" style="padding:13px 15px;">
+            <div class="kpi-top"><span class="kpi-name">Reversão</span><span class="badge ${revPct >= 20 ? 'badge-green' : 'badge-amber'}">Meta ≥ 20%</span></div>
+            <div style="font-size:24px; font-weight:800; margin-top:6px;">${v.reversao} <small style="font-size:13px; color:var(--ink-500);">(${fmtDec(revPct)}%)</small></div>
+            <div class="kpi-foot">Aprovados vindos de reversão</div>
+          </div>
+          <div class="card" style="padding:13px 15px;">
+            <div class="kpi-top"><span class="kpi-name">Condicionado</span><span class="badge badge-amber">Crédito</span></div>
+            <div style="font-size:24px; font-weight:800; margin-top:6px;">${v.condicionados} <small style="font-size:13px; color:var(--ink-500);">(${fmtDec(condPct)}%)</small></div>
+            <div class="kpi-foot">Sobre ${v.avaliados} dossiês avaliados</div>
+          </div>
+          <div class="card" style="padding:13px 15px;">
+            <div class="kpi-top"><span class="kpi-name">Reprovado</span><span class="badge badge-red">Crédito</span></div>
+            <div style="font-size:24px; font-weight:800; margin-top:6px;">${v.reprovados} <small style="font-size:13px; color:var(--ink-500);">(${fmtDec(reprPct)}%)</small></div>
+            <div class="kpi-foot">Sobre ${v.avaliados} dossiês avaliados</div>
+          </div>
+          <div class="card" style="padding:13px 15px;">
+            <div class="kpi-top"><span class="kpi-name">Desistentes</span><span class="badge ${desPct <= desistCap ? 'badge-green' : 'badge-red'}">Premissa ${desistCap}%</span></div>
+            <div style="font-size:24px; font-weight:800; margin-top:6px;">${v.desistentes} <small style="font-size:13px; color:var(--ink-500);">(${fmtDec(desPct)}%)</small></div>
+            <div class="kpi-foot">Sobre ${v.aprovados} clientes aprovados</div>
+          </div>
+        `;
+
+        // Credit Split Visual Bar
+        const totCredit = v.aprovados + v.condicionados + v.reprovados;
+        document.getElementById('creditSplitSummary').textContent = totCredit > 0 ? `${totCredit} retornos registrados` : 'Sem avaliações lançadas ainda';
+        if (totCredit > 0) {
+          const pA = (v.aprovados / totCredit) * 100;
+          const pC = (v.condicionados / totCredit) * 100;
+          const pR = (v.reprovados / totCredit) * 100;
+          document.getElementById('creditSplitTrack').innerHTML = `
+            <div class="split-seg" style="width:${pA}%; background:#059669;" title="Aprovados: ${v.aprovados}"></div>
+            <div class="split-seg" style="width:${pC}%; background:#f59e0b;" title="Condicionados: ${v.condicionados}"></div>
+            <div class="split-seg" style="width:${pR}%; background:#dc2626;" title="Reprovados: ${v.reprovados}"></div>
+          `;
+          document.getElementById('creditSplitLegend').innerHTML = `
+            <span><strong style="color:#059669;">● Aprovados:</strong> ${v.aprovados} (${fmtDec(pA)}%)</span>
+            <span><strong style="color:#d97706;">● Condicionados:</strong> ${v.condicionados} (${fmtDec(pC)}%)</span>
+            <span><strong style="color:#dc2626;">● Reprovados:</strong> ${v.reprovados} (${fmtDec(pR)}%)</span>
+          `;
+        } else {
+          document.getElementById('creditSplitTrack').innerHTML = `<div class="split-seg" style="width:100%; background:#e2e8f0;"></div>`;
+          document.getElementById('creditSplitLegend').innerHTML = `<span style="color:var(--ink-400);">Lance Aprovados, Condicionados e Reprovados na aba de Lançamento Diário para visualizar a divisão de crédito.</span>`;
+        }
+      }
+
+      function renderDailyChart(month, planned, snap) {
+        const svg = document.getElementById('svgDailyChart');
+        svg.innerHTML = '';
+        const labelsMap = { montados: 'Montados', avaliados: 'Avaliados', aprovados: 'Aprovados', lotes: 'Lote Escolhido', contratados: 'Contratados', cadastros: 'Cadastros' };
+        document.getElementById('dailyChartTitle').textContent = `Curva Diária Acumulada — ${labelsMap[dailyChartMetric]}: Previsto (P) × Realizado (R)`;
+
+        const days = month.days;
+        const pVals = days.map((d) => (planned[d] ? Number(planned[d][dailyChartMetric] || 0) : 0));
+        const rVals = days.map((d) => (snap.map[String(d)] ? Number(snap.map[String(d)][dailyChartMetric] || 0) : null));
+        const maxVal = Math.max(10, Math.max(...pVals), ...rVals.filter((x) => x !== null));
+        const maxY = Math.ceil((maxVal * 1.14) / 5) * 5;
+
+        const W = 1000, H = 255, padL = 52, padR = 26, padT = 26, padB = 36;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const innerPad = 24;
+        const stepX = (plotW - innerPad * 2) / Math.max(1, days.length - 1);
+        const xAt = (i) => padL + innerPad + i * stepX;
+        const yAt = (val) => padT + plotH - (val / maxY) * plotH;
+
+        for (let k = 0; k <= 4; k++) {
+          const val = Math.round((maxY / 4) * k);
+          const y = yAt(val);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e2e8f0' }));
+          const t = svgEl('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 });
+          t.textContent = fmtNum(val);
+          svg.appendChild(t);
+        }
+
+        // Weekly milestone vertical guides
+        (month.weeklyDays || []).forEach((wd, wIdx) => {
+          const idx = days.indexOf(wd);
+          if (idx < 0) return;
+          const x = xAt(idx);
+          svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: wIdx === 3 ? '#fecaca' : '#d1fae5', 'stroke-width': 1.5, 'stroke-dasharray': '3,3' }));
+          const tag = svgEl('text', { x, y: padT - 7, 'text-anchor': 'middle', fill: wIdx === 3 ? '#b91c1c' : '#047857', 'font-size': 10, 'font-weight': 800 });
+          tag.textContent = wIdx === 3 ? 'FIM' : `S${wIdx + 1}`;
+          svg.appendChild(tag);
+        });
+
+        // Planned dashed curve
+        const pPath = pVals.map((val, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(val).toFixed(1)}`).join(' ');
+        svg.appendChild(svgEl('path', { d: pPath, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2.5, 'stroke-dasharray': '6,4' }));
+
+        const bw = Math.min(24, Math.max(10, stepX * 0.45));
+        days.forEach((d, i) => {
+          const x = xAt(i);
+          const pv = pVals[i];
+          const rv = rVals[i];
+          const isMilestone = (month.weeklyDays || []).includes(d);
+
+          const lbl = svgEl('text', { x, y: H - 10, 'text-anchor': 'middle', fill: isMilestone ? '#0f172a' : '#64748b', 'font-size': days.length > 22 ? 9.5 : 11, 'font-weight': isMilestone ? 800 : 500 });
+          lbl.textContent = days.length > 22 ? `D${d}` : `Dia ${d}`;
+          svg.appendChild(lbl);
+
+          if (rv !== null) {
+            const ok = rv >= pv;
+            const col = ok ? '#059669' : (pv > 0 && rv / pv >= 0.7 ? '#d97706' : '#2563eb');
+            const h = (rv / maxY) * plotH;
+            const bar = svgEl('rect', { x: x - bw / 2, y: yAt(rv), width: bw, height: Math.max(2, h), fill: col, rx: 4, opacity: 0.9, style: 'cursor:pointer' });
+            const prevR = i > 0 ? rVals.slice(0, i).reverse().find((xVal) => xVal !== null) || 0 : 0;
+            const delta = rv - prevR;
+            bar.addEventListener('mousemove', (e) => showTip(e, `<strong>Dia ${d}</strong><br/>Previsto (P): <b>${fmtNum(pv)}</b><br/>Realizado (R): <b>${fmtNum(rv)}</b> (${delta >= 0 ? '+' : ''}${delta} no dia)<br/>Desvio: <b>${rv - pv >= 0 ? '+' : ''}${rv - pv}</b>`));
+            bar.addEventListener('mouseleave', hideTip);
+            svg.appendChild(bar);
+
+            const vTxt = svgEl('text', { x, y: yAt(rv) - 6, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 11, 'font-weight': 800 });
+            vTxt.textContent = fmtNum(rv);
+            svg.appendChild(vTxt);
+          } else {
+            const pDot = svgEl('circle', { cx: x, cy: yAt(pv), r: 3.5, fill: '#94a3b8', style: 'cursor:pointer' });
+            pDot.addEventListener('mousemove', (e) => showTip(e, `<strong>Dia ${d} (sem lançamento)</strong><br/>Previsto acumulado (P): <b>${fmtNum(pv)}</b>`));
+            pDot.addEventListener('mouseleave', hideTip);
+            svg.appendChild(pDot);
+          }
+        });
+
+        const endLbl = svgEl('text', { x: xAt(days.length - 1), y: yAt(pVals[days.length - 1]) - 8, 'text-anchor': 'end', fill: '#475569', 'font-size': 11, 'font-weight': 800 });
+        endLbl.textContent = `Meta: ${fmtNum(pVals[days.length - 1])}`;
+        svg.appendChild(endLbl);
+      }
+
+      function renderTeamComparison(month, geralGoals, geralV, geralSnap) {
+        const labelsMap = { montados: 'Montados', aprovados: 'Aprovados', contratados: 'Contratados' };
+        document.getElementById('teamChartTitle').textContent = `Comparativo entre Equipes — ${labelsMap[teamChartMetric]}: Meta Prevista (P) × Realizado (R)`;
+
+        const teamsData = appState.projects.map((p) => {
+          const pg = getFinalGoalsFromPlanned(month, p.id);
+          const ps = getLatestSnapshot(month, p.id);
+          const pCurve = getEffectivePlannedCurve(month, p.id);
+          const pRefPlan = pCurve[ps.lastDay || month.days[0]] || { montados: 1 };
+          return { p, pg, ps, pv: ps.values, pRefPlan };
+        });
+
+        // SVG Grouped Bars per Team
+        const svg = document.getElementById('svgTeamChart');
+        svg.innerHTML = '';
+        const maxVal = Math.max(10, ...teamsData.map((d) => Math.max(d.pg[teamChartMetric] || 0, d.pv[teamChartMetric] || 0)));
+        const maxY = Math.ceil((maxVal * 1.18) / 5) * 5;
+
+        const W = 1000, H = 220, padL = 48, padR = 24, padT = 24, padB = 42;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const gw = plotW / Math.max(1, teamsData.length);
+        const yAt = (val) => padT + plotH - (val / maxY) * plotH;
+
+        for (let k = 0; k <= 4; k++) {
+          const val = Math.round((maxY / 4) * k);
+          const y = yAt(val);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e2e8f0' }));
+          const t = svgEl('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 });
+          t.textContent = val;
+          svg.appendChild(t);
+        }
+
+        teamsData.forEach((d, i) => {
+          const gx = padL + i * gw;
+          const bw = Math.min(34, gw * 0.24);
+          const xP = gx + gw * 0.5 - bw - 3;
+          const xR = gx + gw * 0.5 + 3;
+          const pv = d.pg[teamChartMetric] || 0;
+          const rv = d.pv[teamChartMetric] || 0;
+          const hit = pv > 0 && rv >= pv;
+
+          const barP = svgEl('rect', { x: xP, y: yAt(pv), width: bw, height: Math.max(2, (pv / maxY) * plotH), fill: '#cbd5e1', rx: 5, style: 'cursor:pointer' });
+          const barR = svgEl('rect', { x: xR, y: yAt(rv), width: bw, height: Math.max(2, (rv / maxY) * plotH), fill: hit ? '#059669' : '#2563eb', rx: 5, style: 'cursor:pointer' });
+
+          const tipHtml = `<strong>Equipe ${d.p.name}</strong> (${d.p.team} promotores)<br/>Meta (P): <b>${pv}</b> · Realizado (R): <b>${rv}</b><br/>Por promotor: <b>${fmtDec(rv / Math.max(1, d.p.team))}</b>`;
+          [barP, barR].forEach((b) => {
+            b.addEventListener('mousemove', (e) => showTip(e, tipHtml));
+            b.addEventListener('mouseleave', hideTip);
+            b.addEventListener('click', () => { dashProjectId = d.p.id; renderDashboard(); });
+          });
+
+          svg.appendChild(barP);
+          svg.appendChild(barR);
+
+          const lp = svgEl('text', { x: xP + bw / 2, y: yAt(pv) - 5, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 11, 'font-weight': 700 });
+          lp.textContent = pv;
+          svg.appendChild(lp);
+
+          const lr = svgEl('text', { x: xR + bw / 2, y: yAt(rv) - 5, 'text-anchor': 'middle', fill: hit ? '#065f46' : '#1e3a8a', 'font-size': 11.5, 'font-weight': 800 });
+          lr.textContent = rv;
+          svg.appendChild(lr);
+
+          const nameLbl = svgEl('text', { x: gx + gw / 2, y: H - 20, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 12.5, 'font-weight': 800 });
+          nameLbl.textContent = d.p.name;
+          svg.appendChild(nameLbl);
+
+          const subLbl = svgEl('text', { x: gx + gw / 2, y: H - 6, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10.5 });
+          subLbl.textContent = `${d.p.team} prom.`;
+          svg.appendChild(subLbl);
+        });
+
+        // Legend top right
+        const legG = svgEl('g');
+        legG.appendChild(svgEl('rect', { x: W - 210, y: 2, width: 12, height: 12, fill: '#cbd5e1', rx: 3 }));
+        const lt1 = svgEl('text', { x: W - 193, y: 12, fill: '#475569', 'font-size': 11, 'font-weight': 700 });
+        lt1.textContent = 'Meta (P)';
+        legG.appendChild(lt1);
+        legG.appendChild(svgEl('rect', { x: W - 125, y: 2, width: 12, height: 12, fill: '#2563eb', rx: 3 }));
+        const lt2 = svgEl('text', { x: W - 108, y: 12, fill: '#475569', 'font-size': 11, 'font-weight': 700 });
+        lt2.textContent = 'Realizado (R)';
+        legG.appendChild(lt2);
+        svg.appendChild(legG);
+
+        // Table
+        let html = `<thead><tr>
+          <th>Equipe</th><th class="num">Promotores</th><th class="num">Montados (R/P)</th>
+          <th class="num">Avaliados</th><th class="num">Aprovados (R/P)</th>
+          <th class="num">Lotes</th><th class="num">Contratos (R/P)</th>
+          <th class="num">Mont./Prom.</th><th class="num">Status</th>
+        </tr></thead><tbody>`;
+
+        teamsData.forEach(({ p, pg, ps, pv, pRefPlan }) => {
+          let st = '<span class="badge badge-gray">Sem lançamento</span>';
+          if (ps.lastDay !== null) {
+            if (pRefPlan.montados > 0) {
+              const pct = Math.round((pv.montados / pRefPlan.montados) * 100);
+              st = pct >= 95 ? `<span class="badge badge-green">${pct}% ritmo</span>`
+                : pct >= 70 ? `<span class="badge badge-amber">${pct}% ritmo</span>`
+                : `<span class="badge badge-red">${pct}% ritmo</span>`;
+            } else {
+              st = '<span class="badge badge-green">No ritmo</span>';
+            }
+          }
+
+          html += `<tr class="clickable" data-open-proj="${p.id}">
+            <td><strong>${p.name}</strong></td>
+            <td class="num">${p.team}</td>
+            <td class="num"><strong>${pv.montados}</strong> / ${pg.montados}</td>
+            <td class="num">${pv.avaliados}</td>
+            <td class="num"><strong>${pv.aprovados}</strong> / ${pg.aprovados}</td>
+            <td class="num">${pv.lotes}</td>
+            <td class="num"><strong>${pv.contratados}</strong> / ${pg.contratados}</td>
+            <td class="num">${fmtDec(pv.montados / Math.max(1, p.team))}</td>
+            <td class="num">${st}</td>
+          </tr>`;
+        });
+
+        const totVend = appState.projects.reduce((a, b) => a + Number(b.team || 0), 0);
+        html += `<tr class="total-row">
+          <td>CONSOLIDADO ATIVO</td>
+          <td class="num">${totVend}</td>
+          <td class="num">${geralV.montados} / ${geralGoals.montados}</td>
+          <td class="num">${geralV.avaliados}</td>
+          <td class="num">${geralV.aprovados} / ${geralGoals.aprovados}</td>
+          <td class="num">${geralV.lotes}</td>
+          <td class="num">${geralV.contratados} / ${geralGoals.contratados}</td>
+          <td class="num">${fmtDec(geralV.montados / Math.max(1, totVend))}</td>
+          <td class="num">${geralSnap.origin === 'auto-sum' ? 'Soma Automática' : 'Geral Direto'}</td>
+        </tr></tbody>`;
+
+        const tbl = document.getElementById('projectsTable');
+        tbl.innerHTML = html;
+        tbl.querySelectorAll('tr[data-open-proj]').forEach((tr) => {
+          tr.addEventListener('click', () => {
+            dashProjectId = tr.dataset.openProj;
+            renderDashboard();
+          });
+        });
+      }
+
+      // ============================================================
+      // VIEW 2: LANÇAMENTO DIÁRIO (HORIZONTAL EXCEL GRID + SINGLE DAY)
+      // ============================================================
+      function getExcelRowSpecs(projId) {
+        const teamName = projId === 'geral' ? '' : (appState.projects.find((p) => p.id === projId)?.name || '').toUpperCase();
+        return [
+          { key: 'cadastros', label: 'CADASTROS', hasP: true, cls: '' },
+          { key: 'montados', label: teamName ? `MONTADOS ${teamName}` : 'MONTADOS (GERAL)', hasP: true, cls: '' },
+          { key: 'avaliados', label: 'AVALIADOS', hasP: true, cls: '' },
+          { key: 'aprovados', label: 'APROVADOS', hasP: true, cls: '' },
+          { key: 'reversao', label: '↳ TER 20% DE APROVADOS DE REVERSÃO', hasP: false, cls: 'ind-sub', pctBase: 'aprovados', targetPct: 20, dir: 'min' },
+          { key: 'lotes', label: 'LOTE ESCOLHIDO', hasP: true, cls: '' },
+          { key: 'nato', label: '↳ NATO DIGITAL (Ter 60% das escolhas)', hasP: false, cls: 'ind-sub', pctBase: 'lotes', targetPct: 60, dir: 'min' },
+          { key: 'contratados', label: 'CONTRATADOS', hasP: true, cls: 'ind-highlight', isCont: true },
+          { divider: 'Linhas Inferiores · Crédito & Perdas' },
+          { key: 'condicionados', label: 'Condicionado', hasP: false, cls: 'ind-loss', pctBase: 'avaliados' },
+          { key: 'reprovados', label: 'Reprovado', hasP: false, cls: 'ind-loss', pctBase: 'avaliados' },
+          { key: 'desistentes', label: 'Desistentes', hasP: false, cls: 'ind-loss', pctBase: 'aprovados', targetPct: 25, dir: 'max' }
+        ];
+      }
+
+      function computeGridRowSummaryHtml(month, projId, spec) {
+        const snap = getLatestSnapshot(month, projId);
+        const goals = getFinalGoalsFromPlanned(month, projId);
+        const v = snap.values;
+
+        if (spec.hasP) {
+          const rVal = v[spec.key] || 0;
+          const pVal = goals[spec.key] || 0;
+          const pct = pVal > 0 ? Math.round((rVal / pVal) * 100) : 0;
+          const cls = pVal === 0 ? 'neutral' : (pct >= 95 ? 'ok' : pct >= 70 ? 'warn' : (rVal > 0 ? 'bad' : 'neutral'));
+          return `<span class="sum-pct ${cls}">${pVal > 0 ? `${pct}%` : '—'}</span><span class="sum-nums">${fmtNum(rVal)} / ${fmtNum(pVal)}</span>`;
+        }
+        const rVal = v[spec.key] || 0;
+        const baseVal = spec.pctBase ? (v[spec.pctBase] || 0) : 0;
+        if (baseVal === 0) {
+          return `<span class="sum-pct neutral">—</span><span class="sum-nums">${fmtNum(rVal)}</span>`;
+        }
+        const pct = Math.round((rVal / baseVal) * 100);
+        let cls = 'neutral';
+        if (spec.dir === 'min') cls = pct >= spec.targetPct ? 'ok' : 'warn';
+        else if (spec.dir === 'max') cls = pct <= spec.targetPct ? 'ok' : 'bad';
+        else cls = spec.key === 'reprovados' ? 'bad' : 'warn';
+        return `<span class="sum-pct ${cls}">${pct}%</span><span class="sum-nums">${fmtNum(rVal)} / ${fmtNum(baseVal)}</span>`;
+      }
+
+      function updateAllGridSummaries(month, projId) {
+        const specs = getExcelRowSpecs(projId);
+        specs.forEach((s) => {
+          if (s.divider) return;
+          const cell = document.getElementById(`grid_sum_${s.key}`);
+          if (cell) cell.innerHTML = computeGridRowSummaryHtml(month, projId, s);
+        });
+        // Also refresh validation banner
+        const snap = getLatestSnapshot(month, projId);
+        const v = snap.values;
+        const warns = [];
+        if (v.montados > v.avaliados) warns.push(`Existem <strong>${v.montados - v.avaliados} dossiês montados</strong> aguardando avaliação no último dia lançado.`);
+        if (v.nato > v.lotes) warns.push(`Atenção: <strong>Nato Digital (${v.nato})</strong> está maior que <strong>Lote Escolhido (${v.lotes})</strong>.`);
+        document.getElementById('entryValidation').innerHTML = warns.length
+          ? `<div class="alert-inline alert-amber" style="margin-bottom:10px;">⚠️ ${warns.join(' · ')}</div>`
+          : '';
+      }
+
+      function renderEntryView() {
+        const month = getMonth();
+        if (entryProjectId !== 'geral' && !appState.projects.some((p) => p.id === entryProjectId)) {
+          entryProjectId = 'geral';
+        }
+        if (!month.days.includes(singleDay)) singleDay = month.days[0];
+
+        renderMonthSelect('entryMonthSel', activeMonthId);
+        renderTeamPills('entryTeamPills', entryProjectId, (pid) => {
+          entryProjectId = pid;
+          renderEntryView();
+        });
+
+        const teamObj = appState.projects.find((p) => p.id === entryProjectId);
+        const isGeral = entryProjectId === 'geral';
+        const isReadOnlyAuto = isGeral && month.geralMode === 'auto';
+
+        document.getElementById('entryCardTitle').textContent = isGeral
+          ? `${month.name} — Consolidado Geral (${appState.projects.length} equipes)`
+          : `${month.name} — Equipe ${teamObj.name} (${teamObj.team} promotores)`;
+        document.getElementById('entryCardSub').textContent = isReadOnlyAuto
+          ? 'Modo Soma Automática ativo: somando os Previstos (P) e Realizados (R) das equipes cadastradas'
+          : 'Edite diretamente os Previstos (P) e Realizados (R) de cada dia útil — os gráficos atualizam na hora';
+
+        // Geral mode switcher visibility
+        const gmBox = document.getElementById('geralModeBox');
+        gmBox.style.display = isGeral ? 'block' : 'none';
+        if (isGeral) {
+          document.querySelectorAll('#geralModeSwitch .seg-tab').forEach((b) => {
+            b.classList.toggle('active', b.dataset.gmode === month.geralMode);
+          });
+        }
+
+        const autoBanner = document.getElementById('entryAutoBanner');
+        if (isReadOnlyAuto) {
+          autoBanner.style.display = 'block';
+          autoBanner.innerHTML = `<div class="alert-inline alert-blue"><strong>Σ Soma Automática das Equipes:</strong> os valores abaixo são calculados automaticamente somando as ${appState.projects.length} equipes. Clique em qualquer equipe acima para lançar os números dela, ou troque para <strong>Edição Direta no Geral</strong> se preferir preencher direto aqui.</div>`;
+        } else {
+          autoBanner.style.display = 'none';
+        }
+
+        document.getElementById('btnRecalcTeamP').style.display = isReadOnlyAuto ? 'none' : 'inline-flex';
+
+        // Layout switch
+        document.getElementById('entryGridContainer').style.display = entryLayout === 'grid' ? 'block' : 'none';
+        document.getElementById('entrySingleContainer').style.display = entryLayout === 'single' ? 'block' : 'none';
+        document.querySelectorAll('#entryLayoutSwitch .seg-tab').forEach((b) => {
+          b.classList.toggle('active', b.dataset.layout === entryLayout);
+        });
+
+        if (entryLayout === 'grid') {
+          renderExcelGrid(month, entryProjectId, isReadOnlyAuto);
+        } else {
+          renderSingleDayForm(month, entryProjectId, isReadOnlyAuto);
+        }
+      }
+
+      function renderExcelGrid(month, projId, isReadOnlyAuto) {
+        const rawP = getRawPlannedMap(month, projId);
+        const rawR = getRawRealizedMap(month, projId);
+        const specs = getExcelRowSpecs(projId);
+        const days = month.days;
+        const wDays = month.weeklyDays || [];
+        const lastDay = days[days.length - 1];
+
+        let html = `<thead><tr>
+          <th class="col-sticky-1">Indicador (Ordem do Excel)</th>
+          <th class="col-sticky-2" style="text-align:center;">Atual / Meta</th>
+          <th class="col-sticky-3" style="text-align:center;">P/R</th>`;
+
+        days.forEach((d, idx) => {
+          const wIdx = wDays.indexOf(d);
+          const wkBucket = Math.floor(idx / 4) % 2;
+          let cls = 'day-head';
+          if (d === lastDay) cls += ' wk-final';
+          else if (wIdx >= 0) cls += ' wk-mark';
+          else if (wkBucket === 1) cls += ' wk-alt';
+
+          const wdLetter = (month.dayWeekdays && month.dayWeekdays[idx]) || '';
+          const tag = d === lastDay ? '<span class="wk-tag">FIM</span>' : (wIdx >= 0 ? `<span class="wk-tag">S${wIdx + 1}</span>` : '');
+          html += `<th class="${cls}">${String(d).padStart(2, '0')}${wdLetter ? `<span class="day-sub">${wdLetter}</span>` : ''}${tag}</th>`;
+        });
+        html += '</tr></thead><tbody>';
+
+        specs.forEach((spec) => {
+          if (spec.divider) {
+            html += `<tr class="divider-bar"><td class="col-sticky-1" colspan="3">${spec.divider}</td><td colspan="${days.length}"></td></tr>`;
+            return;
+          }
+
+          const sumHtml = computeGridRowSummaryHtml(month, projId, spec);
+
+          if (spec.hasP) {
+            // Row P
+            html += `<tr>
+              <td class="col-sticky-1 ind-cell ${spec.cls}" rowspan="2">${spec.label}</td>
+              <td class="col-sticky-2 sum-cell" rowspan="2" id="grid_sum_${spec.key}">${sumHtml}</td>
+              <td class="col-sticky-3 pr-tag is-p">P</td>`;
+
+            days.forEach((d) => {
+              const dk = String(d);
+              const val = rawP[dk] && rawP[dk][spec.key] !== null && rawP[dk][spec.key] !== undefined ? rawP[dk][spec.key] : '';
+              const isFinal = d === lastDay;
+              const isWk = wDays.includes(d) && !isFinal;
+              const cellCls = `grid-cell row-p${isFinal ? ' col-final' : ''}${isWk ? ' col-wk' : ''}`;
+              html += `<td class="${cellCls}">
+                <input type="number" min="0" class="grid-inp is-p${isFinal ? ' is-final' : ''}"
+                  data-key="${spec.key}" data-pr="P" data-day="${d}" value="${val}"
+                  ${isReadOnlyAuto ? 'readonly' : ''} placeholder="" />
+              </td>`;
+            });
+            html += '</tr>';
+
+            // Row R
+            html += `<tr class="group-sep">
+              <td class="col-sticky-3 pr-tag is-r">R</td>`;
+
+            days.forEach((d) => {
+              const dk = String(d);
+              const val = rawR[dk] && rawR[dk][spec.key] !== null && rawR[dk][spec.key] !== undefined ? rawR[dk][spec.key] : '';
+              html += `<td class="grid-cell row-r">
+                <input type="number" min="0" class="grid-inp is-r${spec.isCont ? ' is-cont' : ''}"
+                  data-key="${spec.key}" data-pr="R" data-day="${d}" value="${val}"
+                  ${isReadOnlyAuto ? 'readonly' : ''} placeholder="" />
+              </td>`;
+            });
+            html += '</tr>';
+          } else {
+            // Single Row R (Reversão, Nato Digital, Condicionado, Reprovado, Desistentes)
+            html += `<tr class="group-sep">
+              <td class="col-sticky-1 ind-cell ${spec.cls}">${spec.label}</td>
+              <td class="col-sticky-2 sum-cell" id="grid_sum_${spec.key}">${sumHtml}</td>
+              <td class="col-sticky-3 pr-tag is-r">R</td>`;
+
+            days.forEach((d) => {
+              const dk = String(d);
+              const val = rawR[dk] && rawR[dk][spec.key] !== null && rawR[dk][spec.key] !== undefined ? rawR[dk][spec.key] : '';
+              html += `<td class="grid-cell row-r-sub">
+                <input type="number" min="0" class="grid-inp is-r"
+                  data-key="${spec.key}" data-pr="R" data-day="${d}" value="${val}"
+                  ${isReadOnlyAuto ? 'readonly' : ''} placeholder="" />
+              </td>`;
+            });
+            html += '</tr>';
+          }
+        });
+
+        html += '</tbody>';
+        const tbl = document.getElementById('excelGridTable');
+        tbl.innerHTML = html;
+
+        // Bind live cell edits + Excel-like keyboard navigation
+        if (!isReadOnlyAuto) {
+          tbl.querySelectorAll('.grid-inp').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              const key = inp.dataset.key;
+              const pr = inp.dataset.pr;
+              const d = Number(inp.dataset.day);
+              const rawStr = inp.value.trim();
+              const numVal = rawStr === '' ? null : Math.max(0, Number(rawStr));
+
+              if (pr === 'P') {
+                const slot = ensurePlannedSlot(month, projId, d);
+                slot[key] = numVal;
+              } else {
+                const slot = ensureEntrySlot(month, projId, d);
+                slot[key] = numVal;
+              }
+              Storage.save(appState);
+              markSavedBadge();
+              updateAllGridSummaries(month, projId);
+            });
+
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const dayIdx = days.indexOf(Number(inp.dataset.day));
+                const nextDay = days[dayIdx + 1];
+                if (nextDay !== undefined) {
+                  const target = tbl.querySelector(`.grid-inp[data-key="${inp.dataset.key}"][data-pr="${inp.dataset.pr}"][data-day="${nextDay}"]`);
+                  if (target) { target.focus(); target.select(); }
+                }
+              }
+            });
+          });
+        }
+        updateAllGridSummaries(month, projId);
+      }
+
+      // Single-day mode helpers
+      function getPreviousDayValues(month, projId, targetDay) {
+        const rawMap = getRawRealizedMap(month, projId);
+        const prevDays = Object.keys(rawMap)
+          .map(Number)
+          .filter((d) => d < targetDay && hasAnyRealizedValue(rawMap[String(d)]))
+          .sort((a, b) => a - b);
+        const base = {};
+        METRIC_FIELDS.forEach((f) => base[f] = 0);
+        prevDays.forEach((d) => {
+          const row = rawMap[String(d)];
+          METRIC_FIELDS.forEach((f) => {
+            if (row[f] !== null && row[f] !== undefined && row[f] !== '') base[f] = Number(row[f]);
+          });
+        });
+        return { values: base, prevDay: prevDays.length ? prevDays[prevDays.length - 1] : null };
+      }
+
+      function renderSingleDayForm(month, projId, isReadOnlyAuto) {
+        const rawR = getRawRealizedMap(month, projId);
+        const rawP = getRawPlannedMap(month, projId);
+
+        // Day chips
+        document.getElementById('entryDayChips').innerHTML = month.days.map((d) => {
+          const filled = hasAnyRealizedValue(rawR[String(d)]);
+          const sel = d === singleDay;
+          return `<button type="button" class="day-chip ${filled ? 'filled' : ''} ${sel ? 'selected' : ''}" data-day="${d}"><span class="dot"></span>Dia ${String(d).padStart(2, '0')}</button>`;
+        }).join('');
+
+        document.querySelectorAll('#entryDayChips .day-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            singleDay = Number(btn.dataset.day);
+            renderSingleDayForm(month, projId, isReadOnlyAuto);
+          });
+        });
+
+        const prevInfo = getPreviousDayValues(month, projId, singleDay);
+        document.getElementById('thSinglePrev').textContent = prevInfo.prevDay
+          ? `Dia Anterior (Dia ${String(prevInfo.prevDay).padStart(2, '0')})`
+          : 'Dia Anterior';
+        document.getElementById('thSingleInput').textContent = singleInputMode === 'cumulative'
+          ? 'Realizado (R)'
+          : 'Movimento do Dia (+)';
+
+        const existingR = rawR[String(singleDay)];
+        const existingP = rawP[String(singleDay)] || {};
+        const specs = getExcelRowSpecs(projId);
+
+        let bodyHtml = '';
+        specs.forEach((spec) => {
+          if (spec.divider) {
+            bodyHtml += `<tr class="row-divider"><td colspan="5">${spec.divider}</td></tr>`;
+            return;
+          }
+          const trCls = spec.cls === 'ind-sub' ? 'row-sub' : (spec.isCont ? 'row-highlight' : '');
+          const prevVal = prevInfo.values[spec.key];
+          const pCell = spec.hasP
+            ? `<input type="number" min="0" class="single-inp is-p" id="sp_${spec.key}" value="${existingP[spec.key] ?? ''}" ${isReadOnlyAuto ? 'readonly' : ''} placeholder="—" />`
+            : `<span class="badge badge-gray">${spec.key === 'reversao' ? '≥ 20%' : spec.key === 'nato' ? '≥ 60%' : spec.key === 'desistentes' ? '≤ 25%' : '—'}</span>`;
+
+          let rValStr = '';
+          if (singleInputMode === 'cumulative') {
+            if (existingR && existingR[spec.key] !== null && existingR[spec.key] !== undefined) rValStr = existingR[spec.key];
+            else if (prevInfo.prevDay) rValStr = prevVal;
+          } else {
+            if (existingR && existingR[spec.key] !== null && existingR[spec.key] !== undefined) {
+              rValStr = Math.max(0, Number(existingR[spec.key]) - prevVal);
+            }
+          }
+
+          bodyHtml += `<tr class="${trCls}">
+            <td><label for="sr_${spec.key}"><strong>${spec.label}</strong></label></td>
+            <td class="num">${prevInfo.prevDay ? fmtNum(prevVal) : '—'}</td>
+            <td class="num">${pCell}</td>
+            <td class="num"><input type="number" min="0" class="single-inp is-r" id="sr_${spec.key}" value="${rValStr}" ${isReadOnlyAuto ? 'readonly' : ''} placeholder="0" /></td>
+            <td id="sst_${spec.key}"></td>
+          </tr>`;
+        });
+
+        document.getElementById('singleEntryBody').innerHTML = bodyHtml;
+        document.getElementById('f_obs').value = existingR ? (existingR.obs || '') : '';
+        document.getElementById('f_obs').readOnly = isReadOnlyAuto;
+
+        if (!isReadOnlyAuto) {
+          METRIC_FIELDS.forEach((f) => {
+            const rEl = document.getElementById(`sr_${f}`);
+            if (rEl) rEl.addEventListener('input', () => updateSingleLiveStatus(month, projId));
+            const pEl = document.getElementById(`sp_${f}`);
+            if (pEl) pEl.addEventListener('input', () => updateSingleLiveStatus(month, projId));
+          });
+        }
+        updateSingleLiveStatus(month, projId);
+      }
+
+      function computeSingleValuesFromForm(month, projId) {
+        const prev = getPreviousDayValues(month, projId, singleDay).values;
+        const rVals = {};
+        const pVals = {};
+        METRIC_FIELDS.forEach((f) => {
+          const inp = document.getElementById(`sr_${f}`);
+          const rawStr = inp ? inp.value.trim() : '';
+          const rawNum = rawStr === '' ? 0 : Math.max(0, Number(rawStr));
+          rVals[f] = singleInputMode === 'cumulative' ? rawNum : Math.max(0, prev[f] + rawNum);
+        });
+        PLANNED_FIELDS.forEach((f) => {
+          const pInp = document.getElementById(`sp_${f}`);
+          if (pInp) {
+            const s = pInp.value.trim();
+            pVals[f] = s === '' ? null : Math.max(0, Number(s));
+          }
+        });
+        rVals.obs = (document.getElementById('f_obs').value || '').trim();
+        return { rVals, pVals };
+      }
+
+      function updateSingleLiveStatus(month, projId) {
+        const prevInfo = getPreviousDayValues(month, projId, singleDay);
+        const { rVals, pVals } = computeSingleValuesFromForm(month, projId);
+        const curve = getEffectivePlannedCurve(month, projId)[singleDay] || {};
+
+        const warns = [];
+        if (rVals.montados > rVals.avaliados) warns.push(`Ficarão <strong>${rVals.montados - rVals.avaliados} dossiês montados</strong> aguardando avaliação.`);
+        if (rVals.nato > rVals.lotes) warns.push(`<strong>Nato Digital (${rVals.nato})</strong> está maior que <strong>Lote Escolhido (${rVals.lotes})</strong>.`);
+        document.getElementById('entryValidation').innerHTML = warns.length
+          ? `<div class="alert-inline alert-amber" style="margin-bottom:10px;">⚠️ ${warns.join(' · ')}</div>`
+          : '';
+
+        const setSt = (k, html) => { const el = document.getElementById(`sst_${k}`); if (el) el.innerHTML = html; };
+
+        PLANNED_FIELDS.forEach((f) => {
+          const pRef = pVals[f] !== null && pVals[f] !== undefined ? pVals[f] : (curve[f] || 0);
+          const rVal = rVals[f] || 0;
+          const delta = rVal - prevInfo.values[f];
+          if (pRef > 0) {
+            const pct = Math.round((rVal / pRef) * 100);
+            const cls = pct >= 95 ? 'badge-green' : pct >= 70 ? 'badge-amber' : (rVal > 0 ? 'badge-red' : 'badge-gray');
+            let html = singleInputMode === 'daily'
+              ? `<span class="badge ${cls}">Acum: ${fmtNum(rVal)} (${pct}%)</span>`
+              : `<span class="badge ${cls}">${pct}% do P</span>${prevInfo.prevDay && delta !== 0 ? ` <small style="color:var(--ink-500); font-weight:600;">${delta > 0 ? '+' : ''}${delta} hoje</small>` : ''}`;
+            if (f === 'avaliados' && rVals.montados > rVals.avaliados) {
+              html += ` <small style="color:var(--red); font-weight:700;">(${rVals.montados - rVals.avaliados} na fila)</small>`;
+            }
+            setSt(f, html);
+          } else {
+            setSt(f, `<span class="badge badge-gray">Acum: ${fmtNum(rVal)}</span>`);
+          }
+        });
+
+        setSt('reversao', rVals.aprovados > 0
+          ? `<span class="badge ${(rVals.reversao / rVals.aprovados) * 100 >= 20 ? 'badge-green' : 'badge-amber'}">${fmtDec((rVals.reversao / rVals.aprovados) * 100)}% dos aprov.</span>`
+          : '<span class="badge badge-gray">Sem aprovados</span>');
+        setSt('nato', rVals.lotes > 0
+          ? (rVals.nato > rVals.lotes ? '<span class="badge badge-red">Maior que lotes!</span>' : `<span class="badge ${(rVals.nato / rVals.lotes) * 100 >= 60 ? 'badge-green' : 'badge-blue'}">${fmtDec((rVals.nato / rVals.lotes) * 100)}% das escolhas</span>`)
+          : '<span class="badge badge-gray">Sem lotes</span>');
+        setSt('condicionados', rVals.avaliados > 0 ? `<span class="badge badge-amber">${fmtDec((rVals.condicionados / rVals.avaliados) * 100)}% dos aval.</span>` : '<span class="badge badge-gray">—</span>');
+        setSt('reprovados', rVals.avaliados > 0 ? `<span class="badge badge-red">${fmtDec((rVals.reprovados / rVals.avaliados) * 100)}% dos aval.</span>` : '<span class="badge badge-gray">—</span>');
+        setSt('desistentes', rVals.aprovados > 0
+          ? `<span class="badge ${(rVals.desistentes / rVals.aprovados) * 100 <= 25 ? 'badge-green' : 'badge-red'}">${fmtDec((rVals.desistentes / rVals.aprovados) * 100)}% dos aprov.</span>`
+          : '<span class="badge badge-gray">—</span>');
+      }
+
+      function saveSingleDay(advanceNext) {
+        const month = getMonth();
+        if (entryProjectId === 'geral' && month.geralMode === 'auto') {
+          toast('Troque para uma Equipe ou para "Edição Direta no Geral" para salvar.');
+          return;
+        }
+        const { rVals, pVals } = computeSingleValuesFromForm(month, entryProjectId);
+        const pSlot = ensurePlannedSlot(month, entryProjectId, singleDay);
+        PLANNED_FIELDS.forEach((f) => { pSlot[f] = pVals[f]; });
+
+        const rSlot = ensureEntrySlot(month, entryProjectId, singleDay);
+        METRIC_FIELDS.forEach((f) => { rSlot[f] = rVals[f]; });
+        rSlot.obs = rVals.obs;
+
+        Storage.save(appState);
+        markSavedBadge();
+        toast(`Dia ${String(singleDay).padStart(2, '0')} salvo (P e R atualizados)!`);
+        if (advanceNext) {
+          const idx = month.days.indexOf(singleDay);
+          if (idx >= 0 && idx + 1 < month.days.length) singleDay = month.days[idx + 1];
+        }
+        renderEntryView();
+      }
+
+      // ============================================================
+      // VIEW 3: EQUIPES, MESES & REGRA DO FUNIL
+      // ============================================================
+      function renderSetupView() {
+        const totalV = appState.projects.reduce((a, b) => a + Number(b.team || 0), 0);
+        const curM = getMonth();
+        const curRules = curM.rules || { cadastrosTotal: 2500, montadosTotal: 388, aprovRate: 40, desistRate: 25, restrRate: 11, contratadosTotal: 136, weeklyCont: [22, 52, 90, 136] };
+        const split = computeTeamGoalsFromRule(curRules, appState.projects);
+
+        // 1. Teams Table
+        let tHtml = `<thead><tr>
+          <th>Nome da Equipe</th><th class="num">Promotores</th><th class="num">Participação</th>
+          <th class="num">Montados (estim.)</th><th class="num">Contratos (estim.)</th><th class="num">Ação</th>
+        </tr></thead><tbody>`;
+
+        appState.projects.forEach((p) => {
+          const share = totalV > 0 ? (p.team / totalV) * 100 : 0;
+          const sg = split.goals[p.id] || { montados: 0, contratados: 0 };
+          tHtml += `<tr>
+            <td><input type="text" data-team-name="${p.id}" value="${p.name}" style="width:190px; font-weight:700;" /></td>
+            <td class="num"><input type="number" min="1" max="100" data-team-cnt="${p.id}" value="${p.team}" style="width:74px; text-align:right; font-weight:700;" /></td>
+            <td class="num"><span class="badge badge-blue">${fmtDec(share)}%</span></td>
+            <td class="num">${sg.montados}</td>
+            <td class="num"><strong>${sg.contratados}</strong></td>
+            <td class="num"><button type="button" class="btn btn-sm btn-danger" data-del-team="${p.id}" ${appState.projects.length <= 1 ? 'disabled' : ''}>Remover</button></td>
+          </tr>`;
+        });
+        tHtml += `<tr class="total-row">
+          <td>TOTAL (${appState.projects.length} equipes)</td>
+          <td class="num">${totalV} promotores</td>
+          <td class="num">100,0%</td>
+          <td class="num">${curRules.montadosTotal}</td>
+          <td class="num">${curRules.contratadosTotal}</td>
+          <td></td>
+        </tr></tbody>`;
+
+        const teamTbl = document.getElementById('teamsSetupTable');
+        teamTbl.innerHTML = tHtml;
+        teamTbl.querySelectorAll('[data-del-team]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (appState.projects.length <= 1) return;
+            const pid = btn.dataset.delTeam;
+            const pObj = appState.projects.find((x) => x.id === pid);
+            if (!confirm(`Remover a equipe "${pObj ? pObj.name : pid}"?`)) return;
+            appState.projects = appState.projects.filter((x) => x.id !== pid);
+            if (dashProjectId === pid) dashProjectId = 'geral';
+            if (entryProjectId === pid) entryProjectId = 'geral';
+            Storage.save(appState);
+            toast('Equipe removida.');
+            renderSetupView();
+          });
+        });
+
+        // 2. Months list & edit days
+        if (!appState.months.some((m) => m.id === editDaysMonthId)) editDaysMonthId = appState.months[0].id;
+        let mHtml = `<thead><tr><th>Mês</th><th class="num">Dias Úteis</th><th class="num">Fechamento</th><th class="num">Ações</th></tr></thead><tbody>`;
+        appState.months.forEach((m) => {
+          const sel = m.id === editDaysMonthId;
+          mHtml += `<tr style="${sel ? 'background:#eff6ff;' : ''}">
+            <td><strong>${m.name}</strong></td>
+            <td class="num"><span class="badge badge-blue">${m.days.length} dias</span></td>
+            <td class="num">Dia ${m.days[m.days.length - 1]}</td>
+            <td class="num">
+              <button type="button" class="btn btn-sm" data-edit-m="${m.id}">Editar Dias</button>
+              <button type="button" class="btn btn-sm btn-danger" data-del-m="${m.id}" ${appState.months.length <= 1 ? 'disabled' : ''}>Excluir</button>
+            </td>
+          </tr>`;
+        });
+        mHtml += '</tbody>';
+        const mTbl = document.getElementById('monthsListTable');
+        mTbl.innerHTML = mHtml;
+
+        mTbl.querySelectorAll('[data-edit-m]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            editDaysMonthId = btn.dataset.editM;
+            renderSetupView();
+          });
+        });
+        mTbl.querySelectorAll('[data-del-m]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (appState.months.length <= 1) return;
+            const mid = btn.dataset.delM;
+            const mObj = getMonthById(mid);
+            if (!confirm(`Excluir o mês "${mObj.name}" e todos os lançamentos dele?`)) return;
+            appState.months = appState.months.filter((x) => x.id !== mid);
+            if (activeMonthId === mid) activeMonthId = appState.months[0].id;
+            if (editDaysMonthId === mid) editDaysMonthId = appState.months[0].id;
+            if (ruleMonthId === mid) ruleMonthId = appState.months[0].id;
+            Storage.save(appState);
+            toast('Mês excluído.');
+            renderSetupView();
+          });
+        });
+
+        const em = getMonthById(editDaysMonthId);
+        document.getElementById('editMonthDaysTitle').textContent = `Editar Dias Úteis — ${em.name}`;
+        document.getElementById('em_days_csv').value = em.days.join(', ');
+        document.getElementById('em_weekly_csv').value = (em.weeklyDays || []).join(', ');
+
+        updateNewMonthPreview();
+
+        // 3. Funnel Rule section
+        if (!appState.months.some((m) => m.id === ruleMonthId)) ruleMonthId = activeMonthId;
+        renderMonthSelect('ruleMonthSel', ruleMonthId);
+        const rm = getMonthById(ruleMonthId);
+        const rr = rm.rules || curRules;
+        document.getElementById('r_cad').value = rr.cadastrosTotal;
+        document.getElementById('r_mont').value = rr.montadosTotal;
+        document.getElementById('r_aprov_rate').value = rr.aprovRate;
+        document.getElementById('r_desist').value = rr.desistRate;
+        document.getElementById('r_restr').value = rr.restrRate;
+        document.getElementById('r_cont').value = rr.contratadosTotal;
+        document.getElementById('r_w1').value = rr.weeklyCont[0];
+        document.getElementById('r_w2').value = rr.weeklyCont[1];
+        document.getElementById('r_w3').value = rr.weeklyCont[2];
+        document.getElementById('r_w4').value = rr.weeklyCont[3];
+        updateRulePreview();
+      }
+
+      function computeDaysFromCreateForm() {
+        if (monthCreateMode === 'count') {
+          const cnt = Math.min(31, Math.max(4, Number(document.getElementById('nm_count').value || 17)));
+          const days = Array.from({ length: cnt }, (_, i) => i + 1);
+          const wDays = [
+            days[Math.max(0, Math.round(cnt * 0.23) - 1)],
+            days[Math.max(1, Math.round(cnt * 0.52) - 1)],
+            days[Math.max(2, Math.round(cnt * 0.80) - 1)],
+            days[cnt - 1]
+          ];
+          return { days, dayWeekdays: days.map(() => ''), weeklyDays: wDays };
+        }
+        const ym = (document.getElementById('nm_ym').value || '').trim();
+        const [yr, mo] = ym.split('-').map(Number);
+        const startDay = Math.max(1, Number(document.getElementById('nm_start').value || 1));
+        const limitDay = Math.min(31, Math.max(startDay, Number(document.getElementById('nm_limit').value || 23)));
+        const hols = (document.getElementById('nm_holidays').value || '').split(',').map((s) => Number(s.trim())).filter((n) => n > 0);
+        const wdLetters = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+        const days = [];
+        const dayWeekdays = [];
+        if (yr && mo >= 1 && mo <= 12) {
+          for (let d = startDay; d <= limitDay; d++) {
+            const dt = new Date(yr, mo - 1, d);
+            if (dt.getMonth() !== mo - 1) break;
+            const wd = dt.getDay();
+            if (wd !== 0 && wd !== 6 && !hols.includes(d)) {
+              days.push(d);
+              dayWeekdays.push(wdLetters[wd]);
+            }
+          }
+        }
+        const n = days.length;
+        const wDays = n >= 4
+          ? [days[Math.floor((n - 1) * 0.22)], days[Math.floor((n - 1) * 0.52)], days[Math.floor((n - 1) * 0.8)], days[n - 1]]
+          : [];
+        return { days, dayWeekdays, weeklyDays: wDays };
+      }
+
+      function updateNewMonthPreview() {
+        const res = computeDaysFromCreateForm();
+        const box = document.getElementById('nmPreviewBox');
+        if (res.days.length < 4) {
+          box.innerHTML = '⚠️ Informe datas válidas para gerar pelo menos 4 dias úteis.';
+          return;
+        }
+        box.innerHTML = `Serão criados <strong>${res.days.length} dias úteis</strong> (${res.days[0]} até ${res.days[res.days.length - 1]}) · Marcos semanais nos dias: <strong>${res.weeklyDays.join(', ')}</strong>.`;
+      }
+
+      function readRulesFromForm() {
+        const cont = Math.max(1, Number(document.getElementById('r_cont').value || 136));
+        return {
+          cadastrosTotal: Math.max(0, Number(document.getElementById('r_cad').value || 0)),
+          montadosTotal: Math.max(1, Number(document.getElementById('r_mont').value || 1)),
+          aprovRate: Math.min(100, Math.max(1, Number(document.getElementById('r_aprov_rate').value || 40))),
+          desistRate: Math.min(100, Math.max(0, Number(document.getElementById('r_desist').value || 25))),
+          restrRate: Math.min(100, Math.max(0, Number(document.getElementById('r_restr').value || 11))),
+          contratadosTotal: cont,
+          weeklyCont: [
+            Math.max(0, Number(document.getElementById('r_w1').value || 0)),
+            Math.max(0, Number(document.getElementById('r_w2').value || 0)),
+            Math.max(0, Number(document.getElementById('r_w3').value || 0)),
+            Math.max(0, Number(document.getElementById('r_w4').value || cont))
+          ]
+        };
+      }
+
+      function updateRulePreview() {
+        const r = readRulesFromForm();
+        const rm = getMonthById(ruleMonthId);
+        const nDays = Math.max(1, rm.days.length);
+        const { goals, aprovTotal } = computeTeamGoalsFromRule(r, appState.projects);
+
+        document.getElementById('r_aprov_calc').textContent = `Resulta em ${aprovTotal} Aprovados / Lotes`;
+        document.getElementById('ruleFormulaPreview').innerHTML = `
+          <strong>Lógica aplicada em ${rm.name} (${nDays} dias úteis):</strong><br/>
+          <strong>${fmtNum(r.cadastrosTotal)}</strong> Cadastros → <strong>${fmtNum(r.montadosTotal)}</strong> Montados/Avaliados (${fmtDec(r.montadosTotal / nDays)}/dia)
+          × <strong>${r.aprovRate}%</strong> = <strong>${fmtNum(aprovTotal)}</strong> Aprovados/Lotes (${fmtDec(aprovTotal / nDays)}/dia)
+          → com margem de <strong>${r.desistRate}% desistência + ${r.restrRate}% restrição</strong> = <strong>${fmtNum(r.contratadosTotal)}</strong> Contratados
+          (Marcos: <strong>${r.weeklyCont.join(' → ')}</strong>).
+        `;
+
+        let html = `<thead><tr>
+          <th>Equipe</th><th class="num">Promotores</th><th class="num">Cadastros (P)</th>
+          <th class="num">Mont./Aval. (P)</th><th class="num">Aprov./Lotes (P)</th>
+          <th class="num">Marcos Contratos (S1 → S2 → S3 → Fim)</th>
+        </tr></thead><tbody>`;
+        appState.projects.forEach((p) => {
+          const g = goals[p.id];
+          html += `<tr>
+            <td><strong>${p.name}</strong></td>
+            <td class="num">${p.team}</td>
+            <td class="num">${fmtNum(g.cadastros)}</td>
+            <td class="num">${g.montados}</td>
+            <td class="num">${g.aprovados}</td>
+            <td class="num"><strong>${g.weeklyCont.join(' → ')}</strong></td>
+          </tr>`;
+        });
+        html += `<tr class="total-row">
+          <td>CONSOLIDADO GERAL</td>
+          <td class="num">${appState.projects.reduce((a, b) => a + Number(b.team || 0), 0)}</td>
+          <td class="num">${fmtNum(r.cadastrosTotal)}</td>
+          <td class="num">${r.montadosTotal}</td>
+          <td class="num">${aprovTotal}</td>
+          <td class="num">${r.weeklyCont.join(' → ')}</td>
+        </tr></tbody>`;
+        document.getElementById('ruleSplitPreviewTable').innerHTML = html;
+      }
+
+      function applyFunnelRulesToMonth(month, rules) {
+        const { goals, aprovTotal } = computeTeamGoalsFromRule(rules, appState.projects);
+        month.rules = JSON.parse(JSON.stringify(rules));
+        month.goals = goals;
+        if (!month.planned) month.planned = {};
+
+        // Update geral direct planned curve
+        month.planned.geral = generatePlannedMapFromGoals(month.days, month.weeklyDays, {
+          cadastros: rules.cadastrosTotal,
+          montados: rules.montadosTotal,
+          avaliados: rules.montadosTotal,
+          aprovados: aprovTotal,
+          lotes: aprovTotal,
+          contratados: rules.contratadosTotal,
+          weeklyCont: rules.weeklyCont
+        });
+        // Update each team's planned curve
+        appState.projects.forEach((p) => {
+          month.planned[p.id] = generatePlannedMapFromGoals(month.days, month.weeklyDays, goals[p.id]);
+        });
+      }
+
+      // ============================================================
+      // VIEW 4: HISTÓRICO MENSAL
+      // ============================================================
+      function renderHistoryView() {
+        const hist = appState.history;
+        const totMont = hist.reduce((a, b) => a + b.montR, 0);
+        const totAval = hist.reduce((a, b) => a + b.avalR, 0);
+        const totAprov = hist.reduce((a, b) => a + b.aprovR, 0);
+        const totCont = hist.reduce((a, b) => a + b.contR, 0);
+        const totContP = hist.reduce((a, b) => a + b.contP, 0);
+        const totDes = hist.reduce((a, b) => a + b.des, 0);
+        const hits = hist.filter((x) => x.contR >= x.contP).length;
+
+        document.getElementById('histSummaryKpis').innerHTML = `
+          <div class="kpi-card sem-green"><span class="kpi-name">Total Contratos (17m)</span><div class="kpi-big"><strong>${totCont}</strong><span>/ ${totContP}</span></div><div class="kpi-foot">${fmtDec((totCont / totContP) * 100)}% das metas · Bateu ${hits}/17 meses</div></div>
+          <div class="kpi-card"><span class="kpi-name">Aproveitamento Real</span><div class="kpi-big"><strong>${fmtDec((totAprov / totAval) * 100)}%</strong></div><div class="kpi-foot">${totAprov} aprovados em ${totAval} avaliados (alvo 40%)</div></div>
+          <div class="kpi-card sem-amber"><span class="kpi-name">Conversão Pós-Aprov.</span><div class="kpi-big"><strong>${fmtDec((totCont / totAprov) * 100)}%</strong></div><div class="kpi-foot">${totCont} contratos / ${totAprov} aprovados</div></div>
+          <div class="kpi-card sem-red"><span class="kpi-name">Desistência Média</span><div class="kpi-big"><strong>${fmtDec((totDes / totAprov) * 100)}%</strong></div><div class="kpi-foot">${totDes} desistentes (premissa: 25%)</div></div>
+        `;
+
+        const svg = document.getElementById('svgHistChart');
+        svg.innerHTML = '';
+        const cfgMap = {
+          cont: { pKey: 'contP', rKey: 'contR', max: 45, title: 'Histórico Caruá — Contratos Mensais (Meta vs. Realizado)' },
+          mont: { pKey: 'montP', rKey: 'montR', max: 130, title: 'Histórico Caruá — Dossiês Montados (Previsto vs. Realizado)' },
+          aprov: { pKey: 'aprovP', rKey: 'aprovR', max: 60, title: 'Histórico Caruá — Aprovados (Previsto vs. Realizado)' }
+        };
+        const cfg = cfgMap[histChartMetric];
+        document.getElementById('histChartTitle').textContent = cfg.title;
+
+        const W = 1000, H = 260, padL = 44, padR = 16, padT = 22, padB = 34;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const gw = plotW / hist.length;
+        const yAt = (val) => padT + plotH - (val / cfg.max) * plotH;
+
+        for (let k = 0; k <= 4; k++) {
+          const val = Math.round((cfg.max / 4) * k);
+          const y = yAt(val);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e2e8f0' }));
+          const t = svgEl('text', { x: padL - 7, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 });
+          t.textContent = val;
+          svg.appendChild(t);
+        }
+
+        hist.forEach((d, i) => {
+          const pv = d[cfg.pKey], rv = d[cfg.rKey];
+          const gx = padL + i * gw;
+          const bw = Math.min(18, gw * 0.34);
+          const xP = gx + gw * 0.5 - bw - 1;
+          const xR = gx + gw * 0.5 + 1;
+          const hit = rv >= pv;
+
+          svg.appendChild(svgEl('rect', { x: xP, y: yAt(pv), width: bw, height: (pv / cfg.max) * plotH, fill: '#cbd5e1', rx: 3 }));
+          const barR = svgEl('rect', { x: xR, y: yAt(rv), width: bw, height: (rv / cfg.max) * plotH, fill: hit ? '#059669' : '#2563eb', rx: 3, style: 'cursor:pointer' });
+          barR.addEventListener('mousemove', (e) => showTip(e, `<strong>${d.m}</strong><br/>Meta: <b>${pv}</b> · Realizado: <b>${rv}</b> (${Math.round((rv / pv) * 100)}%)<br/>Aprov./Aval.: <b>${fmtDec((d.aprovR / d.avalR) * 100)}%</b>`));
+          barR.addEventListener('mouseleave', hideTip);
+          svg.appendChild(barR);
+
+          const vl = svgEl('text', { x: xR + bw / 2, y: yAt(rv) - 5, 'text-anchor': 'middle', fill: hit ? '#065f46' : '#1e3a8a', 'font-size': 10.5, 'font-weight': 800 });
+          vl.textContent = rv;
+          svg.appendChild(vl);
+
+          const ml = svgEl('text', { x: gx + gw / 2, y: H - 10, 'text-anchor': 'middle', fill: '#475569', 'font-size': 10.5, 'font-weight': 600 });
+          ml.textContent = d.m;
+          svg.appendChild(ml);
+        });
+
+        let tHtml = `<thead><tr>
+          <th>Mês</th><th class="num">Montados</th><th class="num">Avaliados</th><th class="num">Aprovados</th>
+          <th class="num">Aprov./Aval.</th><th class="num">Reversão</th><th class="num">Lotes</th>
+          <th class="num">Contratos (R/P)</th><th class="num">Ating.</th><th class="num">Cond.</th><th class="num">Desist.</th>
+        </tr></thead><tbody>`;
+        hist.forEach((d) => {
+          const at = Math.round((d.contR / d.contP) * 100);
+          tHtml += `<tr>
+            <td><strong>${d.m}</strong></td>
+            <td class="num">${d.montR}</td>
+            <td class="num">${d.avalR}</td>
+            <td class="num">${d.aprovR}</td>
+            <td class="num">${fmtDec((d.aprovR / d.avalR) * 100)}%</td>
+            <td class="num">${d.revR}</td>
+            <td class="num">${d.loteR}</td>
+            <td class="num"><strong>${d.contR}</strong> / ${d.contP}</td>
+            <td class="num"><span class="badge ${at >= 100 ? 'badge-green' : at >= 75 ? 'badge-amber' : 'badge-red'}">${at}%</span></td>
+            <td class="num">${d.cond}</td>
+            <td class="num">${d.des}</td>
+          </tr>`;
+        });
+        tHtml += '</tbody>';
+        document.getElementById('histTable').innerHTML = tHtml;
+      }
+
+      // ============================================================
+      // WHATSAPP, BACKUP JSON & EXCEL CSV
+      // ============================================================
+      function generateWhatsAppText() {
+        const month = getMonth();
+        const projId = currentView === 'entry' ? entryProjectId : dashProjectId;
+        const goals = getFinalGoalsFromPlanned(month, projId);
+        const snap = getLatestSnapshot(month, projId);
+        const v = snap.values;
+        const title = projId === 'geral' ? 'CONSOLIDADO GERAL' : `EQUIPE ${(appState.projects.find((p) => p.id === projId)?.name || '').toUpperCase()}`;
+        const remainDays = Math.max(0, month.days.length - (snap.lastDayIdx >= 0 ? snap.lastDayIdx + 1 : 0));
+        const fila = Math.max(0, v.montados - v.avaliados);
+        const pct = (a, b) => b > 0 ? `${Math.round((a / b) * 100)}%` : '0%';
+        const needMont = remainDays > 0 ? fmtDec(Math.max(0, goals.montados - v.montados) / remainDays) : '0';
+        const needAprov = remainDays > 0 ? fmtDec(Math.max(0, goals.aprovados - v.aprovados) / remainDays) : '0';
+        const lastD = month.days[month.days.length - 1];
+
+        return `*📊 BOLETIM ${month.name.toUpperCase()} — ${title}*
+📅 Posição: ${snap.lastDay ? `Dia ${String(snap.lastDay).padStart(2, '0')} (faltam ${remainDays} dias úteis p/ fechamento dia ${lastD})` : 'Início do mês'}
+
+📍 *Contratados:* ${v.contratados} / ${goals.contratados} (${pct(v.contratados, goals.contratados)})
+📍 *Lotes Escolhidos:* ${v.lotes} / ${goals.lotes} (Nato Digital: ${v.nato} · ${pct(v.nato, v.lotes)})
+
+◼️ *Montados:* ${v.montados} / ${goals.montados} (${pct(v.montados, goals.montados)})
+◼️ *Avaliados:* ${v.avaliados} / ${goals.avaliados} (${fila > 0 ? `⚠️ ${fila} na fila` : 'fila zerada'})
+◼️ *Aprovados:* ${v.aprovados} / ${goals.aprovados} (${pct(v.aprovados, goals.aprovados)} · aproveit.: ${pct(v.aprovados, v.avaliados)})
+◼️ *Reversão:* ${v.reversao} (${pct(v.reversao, v.aprovados)})
+◼️ *Condicionados:* ${v.condicionados} | *Reprovados:* ${v.reprovados} | *Desistentes:* ${v.desistentes}
+
+🎯 *Ritmo necessário nos próximos ${remainDays} dias úteis:*
+• ${needMont} montados/dia | ${needAprov} aprovados/dia`;
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // File System Access API (Opção 2 — Salvar / Carregar JSON escolhendo a pasta)
+      let linkedFileHandle = null;
+      let autoWriteTimer = null;
+      let isWritingFile = false;
+      let pendingWriteAfterCurrent = false;
+
+      function updateLinkedFileUI() {
+        const badge = document.getElementById('linkedFileBadge');
+        const nameEl = document.getElementById('linkedFileName');
+        const saveBtn = document.getElementById('btnQuickSaveJson');
+        const portStatus = document.getElementById('portabilityFileStatus');
+        if (linkedFileHandle) {
+          badge.style.display = 'inline-flex';
+          nameEl.textContent = linkedFileHandle.name || 'dados-metas.json';
+          saveBtn.textContent = '💾 Salvar no JSON';
+          saveBtn.title = `Sobrescreve direto o arquivo "${linkedFileHandle.name}" na pasta escolhida`;
+          if (portStatus) portStatus.innerHTML = `Arquivo vinculado nesta sessão: <strong style="color:var(--emerald);">${linkedFileHandle.name}</strong>`;
+        } else {
+          badge.style.display = 'none';
+          saveBtn.textContent = '💾 Salvar JSON';
+          saveBtn.title = 'Escolher onde salvar o arquivo .json (ex.: na pasta raiz do HTML)';
+          if (portStatus) portStatus.innerHTML = 'Arquivo na sessão: <strong>nenhum vinculado ainda</strong>';
+        }
+      }
+
+      async function writeStateToHandle(handle, silent) {
+        if (!handle) return false;
+        if (isWritingFile) {
+          pendingWriteAfterCurrent = true;
+          return true;
+        }
+        isWritingFile = true;
+        try {
+          if (handle.queryPermission && handle.requestPermission) {
+            let perm = await handle.queryPermission({ mode: 'readwrite' });
+            if (perm !== 'granted') {
+              if (silent) { isWritingFile = false; return false; }
+              perm = await handle.requestPermission({ mode: 'readwrite' });
+            }
+            if (perm !== 'granted') { isWritingFile = false; return false; }
+          }
+          const writable = await handle.createWritable();
+          await writable.write(JSON.stringify(appState, null, 2));
+          await writable.close();
+          if (!silent) toast(`✓ Dados salvos em "${handle.name}"!`);
+          markSavedBadge(handle.name);
+          return true;
+        } catch (err) {
+          if (!silent && err && err.name !== 'AbortError') {
+            toast('Não foi possível gravar no arquivo. Escolha onde salvar.');
+          }
+          return false;
+        } finally {
+          isWritingFile = false;
+          if (pendingWriteAfterCurrent) {
+            pendingWriteAfterCurrent = false;
+            writeStateToHandle(linkedFileHandle, true);
+          }
+        }
+      }
+
+      function scheduleAutoFileWrite() {
+        if (!linkedFileHandle) return;
+        clearTimeout(autoWriteTimer);
+        autoWriteTimer = setTimeout(() => {
+          writeStateToHandle(linkedFileHandle, true);
+        }, 450);
+      }
+
+      async function saveJsonFile(forcePicker) {
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            let handle = (!forcePicker && linkedFileHandle) ? linkedFileHandle : null;
+            if (!handle) {
+              handle = await window.showSaveFilePicker({
+                suggestedName: 'dados-metas.json',
+                types: [{ description: 'Arquivo de Dados JSON', accept: { 'application/json': ['.json'] } }]
+              });
+              linkedFileHandle = handle;
+              updateLinkedFileUI();
+            }
+            const ok = await writeStateToHandle(handle, false);
+            if (!ok && !forcePicker) {
+              linkedFileHandle = null;
+              updateLinkedFileUI();
+              await saveJsonFile(true);
+            }
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadFile(`dados-metas-${stamp}.json`, JSON.stringify(appState, null, 2), 'application/json;charset=utf-8');
+        toast('Arquivo .json baixado! Salve na pasta do HTML.');
+      }
+
+      function applyLoadedJsonText(jsonText, filename) {
+        const parsed = hydrateState(JSON.parse(jsonText));
+        appState = parsed;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        activeMonthId = appState.months[0].id;
+        dashProjectId = 'geral';
+        entryProjectId = 'geral';
+        singleDay = appState.months[0].days[1] || appState.months[0].days[0];
+        updateLinkedFileUI();
+        switchView(currentView);
+        toast(`✓ Dados carregados de "${filename}"!`);
+      }
+
+      async function loadJsonFile() {
+        if (typeof window.showOpenFilePicker === 'function') {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              multiple: false,
+              types: [{ description: 'Arquivo de Dados JSON', accept: { 'application/json': ['.json'] } }]
+            });
+            const file = await handle.getFile();
+            const text = await file.text();
+            linkedFileHandle = handle;
+            applyLoadedJsonText(text, file.name);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        document.getElementById('inputImportJson').click();
+      }
+
+      function exportCsvExcel() {
+        const month = getMonth();
+        const projId = currentView === 'entry' ? entryProjectId : dashProjectId;
+        const rawP = getRawPlannedMap(month, projId);
+        const rawR = getRawRealizedMap(month, projId);
+        const specs = getExcelRowSpecs(projId);
+        const lines = [];
+        lines.push(['INDICADOR', 'P/R', ...month.days.map((d) => `Dia ${d}`)].join(';'));
+
+        specs.forEach((s) => {
+          if (s.divider) return;
+          if (s.hasP) {
+            lines.push([s.label, 'P', ...month.days.map((d) => (rawP[String(d)] && rawP[String(d)][s.key] !== null && rawP[String(d)][s.key] !== undefined) ? rawP[String(d)][s.key] : '')].join(';'));
+          }
+          lines.push([s.hasP ? '' : s.label, 'R', ...month.days.map((d) => (rawR[String(d)] && rawR[String(d)][s.key] !== null && rawR[String(d)][s.key] !== undefined) ? rawR[String(d)][s.key] : '')].join(';'));
+        });
+
+        downloadFile(`planilha-${month.id}-${projId}.csv`, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+        toast('Planilha .csv exportada no padrão do Excel!');
+      }
+
+      // ============================================================
+      // NAVIGATION & EVENT BINDINGS
+      // ============================================================
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+        document.getElementById(`view-${view}`).classList.add('active');
+        document.querySelectorAll('#mainNav .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+        updateHeaderMeta(view);
+        window.scrollTo(0, 0);
+
+        if (view === 'dashboard') renderDashboard();
+        if (view === 'entry') renderEntryView();
+        if (view === 'setup') renderSetupView();
+        if (view === 'history') renderHistoryView();
+        if (view === 'portability') document.getElementById('pinInput').value = appState.pin || '';
+      }
+
+      document.querySelectorAll('#mainNav .nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Dashboard contextual events
+      document.getElementById('dashMonthSel').addEventListener('change', (e) => {
+        activeMonthId = e.target.value;
+        renderDashboard();
+      });
+
+      document.getElementById('btnGoToEntryFromDash').addEventListener('click', () => {
+        entryProjectId = dashProjectId;
+        switchView('entry');
+      });
+
+      document.querySelectorAll('#dailyMetricTabs .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#dailyMetricTabs .seg-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          dailyChartMetric = btn.dataset.metric;
+          renderDashboard();
+        });
+      });
+
+      document.querySelectorAll('#teamChartMetricTabs .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#teamChartMetricTabs .seg-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          teamChartMetric = btn.dataset.metric;
+          renderDashboard();
+        });
+      });
+
+      // Entry view events
+      document.getElementById('entryMonthSel').addEventListener('change', (e) => {
+        activeMonthId = e.target.value;
+        const m = getMonth();
+        singleDay = m.days[0];
+        renderEntryView();
+      });
+
+      document.querySelectorAll('#entryLayoutSwitch .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          entryLayout = btn.dataset.layout;
+          renderEntryView();
+        });
+      });
+
+      document.querySelectorAll('#geralModeSwitch .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const month = getMonth();
+          month.geralMode = btn.dataset.gmode;
+          Storage.save(appState);
+          renderEntryView();
+          toast(month.geralMode === 'auto' ? 'Consolidado somando equipes automaticamente!' : 'Edição direta no Consolidado liberada.');
+        });
+      });
+
+      document.getElementById('btnRecalcTeamP').addEventListener('click', () => {
+        const month = getMonth();
+        if (!confirm(`Recalcular os Previstos (P) de ${month.name} usando a Regra do Funil? (Os Realizados R não serão alterados)`)) return;
+        applyFunnelRulesToMonth(month, month.rules);
+        Storage.save(appState);
+        markSavedBadge();
+        renderEntryView();
+        toast('Previstos (P) recalculados pela Regra do Funil!');
+      });
+
+      document.getElementById('btnQuickAddDay').addEventListener('click', () => {
+        const month = getMonth();
+        const nextNum = (month.days[month.days.length - 1] || 0) + 1;
+        if (nextNum > 31) { toast('Limite máximo de 31 dias atingido.'); return; }
+        month.days.push(nextNum);
+        month.dayWeekdays.push('');
+        month.deadlineDay = nextNum;
+        if (month.weeklyDays && month.weeklyDays.length === 4) month.weeklyDays[3] = nextNum;
+        Storage.save(appState);
+        renderEntryView();
+        toast(`Dia ${nextNum} adicionado ao mês!`);
+      });
+
+      document.getElementById('btnEntryExportCsv').addEventListener('click', exportCsvExcel);
+
+      document.querySelectorAll('#singleInputModeSwitch .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#singleInputModeSwitch .seg-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          singleInputMode = btn.dataset.mode;
+          renderEntryView();
+        });
+      });
+
+      document.getElementById('singleEntryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveSingleDay(false);
+      });
+      document.getElementById('btnSaveAndNext').addEventListener('click', () => saveSingleDay(true));
+      document.getElementById('btnClearDay').addEventListener('click', () => {
+        const month = getMonth();
+        if (month.entries[entryProjectId] && month.entries[entryProjectId][String(singleDay)]) {
+          delete month.entries[entryProjectId][String(singleDay)];
+          Storage.save(appState);
+          toast(`Realizado (R) do Dia ${singleDay} limpo.`);
+          renderEntryView();
+        }
+      });
+
+      // Setup view events
+      document.getElementById('btnSaveTeams').addEventListener('click', () => {
+        document.querySelectorAll('[data-team-name]').forEach((inp) => {
+          const p = appState.projects.find((x) => x.id === inp.dataset.teamName);
+          if (p && inp.value.trim()) p.name = inp.value.trim();
+        });
+        document.querySelectorAll('[data-team-cnt]').forEach((inp) => {
+          const p = appState.projects.find((x) => x.id === inp.dataset.teamCnt);
+          if (p) p.team = Math.max(1, Number(inp.value || 1));
+        });
+        Storage.save(appState);
+        renderSetupView();
+        toast('Equipes e quantidade de promotores salvos!');
+      });
+
+      document.getElementById('addTeamForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nt_name').value.trim();
+        const team = Math.max(1, Number(document.getElementById('nt_team').value || 4));
+        if (!name) return;
+        const id = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-3);
+        appState.projects.push({ id, name, team });
+
+        // Initialize planned curve for the new team across existing months
+        appState.months.forEach((m) => {
+          const split = computeTeamGoalsFromRule(m.rules, appState.projects);
+          m.goals[id] = split.goals[id];
+          if (!m.planned) m.planned = {};
+          m.planned[id] = generatePlannedMapFromGoals(m.days, m.weeklyDays, split.goals[id]);
+        });
+        Storage.save(appState);
+        document.getElementById('nt_name').value = '';
+        renderSetupView();
+        toast(`Equipe "${name}" (${team} promotores) adicionada!`);
+      });
+
+      document.querySelectorAll('#monthCreateModeSwitch .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#monthCreateModeSwitch .seg-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          monthCreateMode = btn.dataset.cmode;
+          document.getElementById('nmCalendarFields').style.display = monthCreateMode === 'calendar' ? 'flex' : 'none';
+          document.getElementById('nmCountFields').style.display = monthCreateMode === 'count' ? 'flex' : 'none';
+          updateNewMonthPreview();
+        });
+      });
+
+      ['nm_ym', 'nm_start', 'nm_limit', 'nm_holidays', 'nm_count'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateNewMonthPreview);
+      });
+
+      document.getElementById('newMonthForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nm_name').value.trim();
+        const ym = document.getElementById('nm_ym').value.trim();
+        if (!name || !ym) return;
+        if (appState.months.some((m) => m.id === ym)) { toast('Já existe um mês com esse código (AAAA-MM).'); return; }
+        const gen = computeDaysFromCreateForm();
+        if (gen.days.length < 4) { toast('Gere pelo menos 4 dias úteis.'); return; }
+
+        const baseRules = JSON.parse(JSON.stringify(getMonth().rules));
+        const newMonth = {
+          id: ym,
+          name,
+          mode: monthCreateMode,
+          deadlineDay: gen.days[gen.days.length - 1],
+          days: gen.days,
+          dayWeekdays: gen.dayWeekdays,
+          weeklyDays: gen.weeklyDays,
+          geralMode: 'auto',
+          rules: baseRules,
+          goals: {},
+          planned: {},
+          entries: {}
+        };
+        applyFunnelRulesToMonth(newMonth, baseRules);
+        appState.months.push(newMonth);
+        activeMonthId = ym;
+        editDaysMonthId = ym;
+        ruleMonthId = ym;
+        singleDay = gen.days[0];
+        Storage.save(appState);
+        document.getElementById('nm_name').value = '';
+        renderSetupView();
+        toast(`Mês "${name}" criado com ${gen.days.length} dias úteis e Previstos (P) prontos!`);
+      });
+
+      document.getElementById('btnSaveMonthDays').addEventListener('click', () => {
+        const em = getMonthById(editDaysMonthId);
+        const days = document.getElementById('em_days_csv').value.split(',').map((s) => Number(s.trim())).filter((n) => n >= 1 && n <= 31);
+        const uniqueDays = Array.from(new Set(days)).sort((a, b) => a - b);
+        if (uniqueDays.length < 4) { toast('Informe pelo menos 4 dias úteis válidos.'); return; }
+        const wRaw = document.getElementById('em_weekly_csv').value.split(',').map((s) => Number(s.trim())).filter((n) => uniqueDays.includes(n));
+        const n = uniqueDays.length;
+        const wDays = wRaw.length === 4 ? wRaw : [uniqueDays[Math.floor((n - 1) * 0.22)], uniqueDays[Math.floor((n - 1) * 0.52)], uniqueDays[Math.floor((n - 1) * 0.8)], uniqueDays[n - 1]];
+
+        em.days = uniqueDays;
+        em.dayWeekdays = uniqueDays.map(() => '');
+        em.weeklyDays = wDays;
+        em.deadlineDay = uniqueDays[n - 1];
+        applyFunnelRulesToMonth(em, em.rules);
+        Storage.save(appState);
+        renderSetupView();
+        toast(`Dias úteis de ${em.name} atualizados (${n} dias)!`);
+      });
+
+      document.getElementById('btnQuickSet17').addEventListener('click', () => {
+        document.getElementById('em_days_csv').value = Array.from({ length: 17 }, (_, i) => i + 1).join(', ');
+        document.getElementById('em_weekly_csv').value = '4, 9, 13, 17';
+      });
+      document.getElementById('btnQuickSet20').addEventListener('click', () => {
+        document.getElementById('em_days_csv').value = Array.from({ length: 20 }, (_, i) => i + 1).join(', ');
+        document.getElementById('em_weekly_csv').value = '5, 10, 15, 20';
+      });
+
+      document.getElementById('ruleMonthSel').addEventListener('change', (e) => {
+        ruleMonthId = e.target.value;
+        renderSetupView();
+      });
+
+      ['r_cad', 'r_mont', 'r_aprov_rate', 'r_desist', 'r_restr', 'r_cont', 'r_w1', 'r_w2', 'r_w3', 'r_w4'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          if (id === 'r_cont') document.getElementById('r_w4').value = document.getElementById('r_cont').value;
+          if (id === 'r_w4') document.getElementById('r_cont').value = document.getElementById('r_w4').value;
+          updateRulePreview();
+        });
+      });
+
+      document.getElementById('btnApplyFunnelRule').addEventListener('click', () => {
+        const rm = getMonthById(ruleMonthId);
+        const rules = readRulesFromForm();
+        applyFunnelRulesToMonth(rm, rules);
+        Storage.save(appState);
+        toast(`Previstos (P) gerados para todas as equipes em ${rm.name}!`);
+        renderSetupView();
+      });
+
+      // History tabs
+      document.querySelectorAll('#histMetricTabs .seg-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#histMetricTabs .seg-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          histChartMetric = btn.dataset.metric;
+          renderHistoryView();
+        });
+      });
+
+      // Manager Mode Toggle
+      document.getElementById('toggleManagerMode').addEventListener('click', (e) => {
+        e.preventDefault();
+        const isMgr = document.body.classList.contains('manager-mode');
+        if (isMgr && appState.pin) {
+          const entered = prompt('Digite o PIN para liberar o modo de edição:');
+          if (entered !== appState.pin) { toast('PIN incorreto.'); return; }
+        }
+        document.body.classList.toggle('manager-mode');
+        if (document.body.classList.contains('manager-mode') && ['entry', 'setup'].includes(currentView)) {
+          switchView('dashboard');
+        }
+        toast(document.body.classList.contains('manager-mode') ? 'Modo Gerente ativado (somente leitura).' : 'Modo Edição liberado.');
+      });
+
+      // WhatsApp, PDF, Backup
+      document.getElementById('btnWhatsApp').addEventListener('click', () => {
+        document.getElementById('waText').value = generateWhatsAppText();
+        document.getElementById('waModal').classList.add('open');
+      });
+      document.getElementById('btnCloseWa').addEventListener('click', () => document.getElementById('waModal').classList.remove('open'));
+      document.getElementById('waModal').addEventListener('click', (e) => {
+        if (e.target.id === 'waModal') document.getElementById('waModal').classList.remove('open');
+      });
+      document.getElementById('btnCopyWa').addEventListener('click', () => {
+        const txt = document.getElementById('waText').value;
+        navigator.clipboard.writeText(txt).then(() => toast('Resumo copiado! Só colar no WhatsApp.')).catch(() => {
+          document.getElementById('waText').select();
+          document.execCommand('copy');
+          toast('Resumo copiado!');
+        });
+      });
+
+      document.getElementById('btnPrintPdf').addEventListener('click', () => {
+        if (currentView !== 'dashboard') switchView('dashboard');
+        setTimeout(() => window.print(), 100);
+      });
+
+      document.getElementById('btnQuickSaveJson').addEventListener('click', () => saveJsonFile(false));
+      document.getElementById('btnQuickLoadJson').addEventListener('click', loadJsonFile);
+      document.getElementById('btnUnlinkFile').addEventListener('click', () => {
+        linkedFileHandle = null;
+        updateLinkedFileUI();
+        toast('Arquivo desvinculado. Ao salvar, você poderá escolher outra pasta.');
+      });
+      document.getElementById('btnExportJson').addEventListener('click', () => saveJsonFile(true));
+      document.getElementById('btnImportJsonBtn').addEventListener('click', loadJsonFile);
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsvExcel);
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            linkedFileHandle = null;
+            applyLoadedJsonText(reader.result, file.name);
+          } catch {
+            toast('Erro: arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnSavePin').addEventListener('click', () => {
+        appState.pin = document.getElementById('pinInput').value.trim();
+        Storage.save(appState);
+        toast(appState.pin ? 'PIN salvo! Agora o Modo Gerente pede senha para editar.' : 'PIN removido.');
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        if (!confirm('Restaurar todos os dados originais de Dezembro 2026 e Histórico Caruá?')) return;
+        appState = buildInitialState();
+        Storage.save(appState);
+        activeMonthId = appState.months[0].id;
+        dashProjectId = 'geral';
+        entryProjectId = 'geral';
+        singleDay = appState.months[0].days[1] || appState.months[0].days[0];
+        switchView('dashboard');
+        toast('Dados iniciais restaurados.');
+      });
+
+      // Init
+      switchView('dashboard');
+    })();
+  </script>
+</body>
+</html>

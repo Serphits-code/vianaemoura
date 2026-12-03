@@ -1,0 +1,14 @@
+services:
+  vianaemoura:
+    build: .
+    container_name: vianaemoura-painel
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/painel.db
+      - COOKIE_SECURE=auto
+    volumes:
+      - ./data:/app/data

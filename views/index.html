@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viana e Moura — Painel de Metas &amp; Indicadores</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar com cores Viana e Moura e logo em branco -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <img
+            src="https://vianaemoura.com.br/wp-content/themes/viana_moura/images/logo-viana-moura.svg"
+            onerror="this.onerror=null;this.src='/assets/logo-viana-moura.svg'"
+            alt="Viana e Moura Construções"
+            class="brand-logo logo-white"
+          />
+          <div class="brand-sub">Central de Vendas · Metas</div>
+        </div>
+
+        <nav class="nav-group" id="mainNav">
+          <button class="nav-btn active" data-view="dashboard">📊 Gráficos &amp; Painel</button>
+          <button class="nav-btn" data-view="entry">✏️ Lançamento Diário</button>
+          <button class="nav-btn" data-view="setup">👥 Equipes &amp; Meses</button>
+          <button class="nav-btn" data-view="history">📈 Histórico Mensal</button>
+          <button class="nav-btn" data-view="users">👤 Usuários</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-session-card">
+          <div class="user-session-info">
+            <strong id="sidebarUserName">Carregando...</strong>
+            <span id="sidebarUserRole">Conectado ao SQLite</span>
+          </div>
+          <button type="button" class="btn-logout" id="btnLogout">Sair</button>
+        </div>
+        <div style="color:rgba(255,255,255,0.68); padding:0 4px; line-height:1.4;">
+          Banco SQLite persistente ativo<br/>
+          Alterações sincronizadas em tempo real
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Top Header Bar -->
+      <header class="header-bar">
+        <div class="header-title-wrap">
+          <h2 id="headerPageTitle">📊 Gráficos &amp; Painel Gerencial</h2>
+          <span id="headerPageSub">Leitura executiva automática: funil, curva diária P×R, comparativo de equipes e diagnóstico de crédito</span>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn" id="btnPrintPdf">📄 Exportar PDF</button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content-area">
+
+        <!-- ============================================================
+             VIEW 1: GRÁFICOS & PAINEL GERENCIAL
+             ============================================================ -->
+        <section class="view-panel active" id="view-dashboard">
+          <!-- Context bar with Month, Team Pills, and TOP-RIGHT "Visualizar Retrato" -->
+          <div class="context-bar no-print">
+            <div class="context-left">
+              <div class="inline-field">
+                <label for="dashMonthSel">Mês:</label>
+                <select id="dashMonthSel"></select>
+              </div>
+              <div class="team-pills" id="dashTeamPills"></div>
+            </div>
+            <div class="context-right">
+              <button type="button" class="btn btn-sm" id="btnCopyRetratoLink" title="Copiar link de apresentação (apenas visualização)">🔗 Copiar Link</button>
+              <a href="/retrato" target="_blank" rel="noopener noreferrer" class="btn btn-gold" id="btnOpenRetrato">🖼️ Visualizar Retrato ↗</a>
+            </div>
+          </div>
+
+          <div class="status-banner" id="dashBanner"></div>
+          <div id="dashAlerts"></div>
+          <div class="grid-4" id="dashKpis"></div>
+
+          <div class="grid-main">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Funil Vivo do Mês (Realizado vs. Previsto Final)</div>
+                  <div class="card-sub">Conversão automática etapa por etapa comparada à regra do funil</div>
+                </div>
+                <span class="badge badge-blue" id="dashOriginBadge"></span>
+              </div>
+              <div class="funnel-stack" id="dashFunnel"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Ritmo Necessário nos Dias Restantes</div>
+                  <div class="card-sub" id="paceSubtitle">Recalculado pelos dias úteis restantes</div>
+                </div>
+              </div>
+              <div class="pace-list" id="dashPace"></div>
+            </div>
+          </div>
+
+          <!-- Gráfico 1: Curva Diária P x R -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="dailyChartTitle">Curva Diária Acumulada: Previsto (P) × Realizado (R)</div>
+                <div class="card-sub">Passe o mouse nos dias para ver Previsto, Realizado, variação do dia e desvio</div>
+              </div>
+              <div class="seg-tabs no-print" id="dailyMetricTabs">
+                <button class="seg-tab active" data-metric="montados">Montados</button>
+                <button class="seg-tab" data-metric="avaliados">Avaliados</button>
+                <button class="seg-tab" data-metric="aprovados">Aprovados</button>
+                <button class="seg-tab" data-metric="lotes">Lotes</button>
+                <button class="seg-tab" data-metric="contratados">Contratados</button>
+                <button class="seg-tab" data-metric="cadastros">Cadastros</button>
+              </div>
+            </div>
+            <svg id="svgDailyChart" class="chart-svg" viewBox="0 0 1000 255"></svg>
+          </div>
+
+          <!-- Gráfico 2: Comparativo entre Equipes -->
+          <div class="card" id="teamComparisonCard">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="teamChartTitle">Comparativo entre Equipes — Realizado (R) × Meta Prevista (P)</div>
+                <div class="card-sub">Desempenho por equipe e produtividade média por promotor (clique em uma equipe para filtrar todos os gráficos)</div>
+              </div>
+              <div class="seg-tabs no-print" id="teamChartMetricTabs">
+                <button class="seg-tab active" data-metric="montados">Montados</button>
+                <button class="seg-tab" data-metric="aprovados">Aprovados</button>
+                <button class="seg-tab" data-metric="contratados">Contratados</button>
+              </div>
+            </div>
+            <svg id="svgTeamChart" class="chart-svg" viewBox="0 0 1000 220" style="margin-bottom:14px;"></svg>
+            <div class="table-wrap">
+              <table class="data-table" id="projectsTable"></table>
+            </div>
+          </div>
+
+          <!-- 4 Cards inferiores: Reversão, Condicionado, Reprovado, Desistentes -->
+          <div class="grid-4" id="dashQuality"></div>
+
+          <!-- Raio-X de Crédito -->
+          <div class="card" id="creditSplitCard">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div class="card-title">Raio-X das Avaliações de Crédito</div>
+                <div class="card-sub">Distribuição entre Aprovados, Condicionados e Reprovados sobre os dossiês avaliados</div>
+              </div>
+              <span class="badge badge-gray" id="creditSplitSummary"></span>
+            </div>
+            <div class="split-bar-track" id="creditSplitTrack"></div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--ink-700);" id="creditSplitLegend"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2: LANÇAMENTO DIÁRIO (GRADE EXCEL — P & R NO SQLITE)
+             ============================================================ -->
+        <section class="view-panel" id="view-entry">
+          <div class="context-bar">
+            <div class="context-left">
+              <div class="inline-field">
+                <label for="entryMonthSel">Mês:</label>
+                <select id="entryMonthSel"></select>
+              </div>
+              <div class="team-pills" id="entryTeamPills"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="save-status" id="entrySaveStatus">✓ Banco SQLite sincronizado</span>
+              <div class="seg-tabs" id="entryLayoutSwitch">
+                <button class="seg-tab active" data-layout="grid">📊 Grade do Mês (= Excel)</button>
+                <button class="seg-tab" data-layout="single">📝 Dia Único (+ Obs)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="entryCardTitle">Planilha de Previstos (P) e Realizados (R)</div>
+                <div class="card-sub" id="entryCardSub">Edite qualquer célula P (Previsto) ou R (Realizado) diretamente — salvo automaticamente no banco SQLite</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div id="geralModeBox" style="display:none;">
+                  <div class="seg-tabs" id="geralModeSwitch">
+                    <button class="seg-tab" data-gmode="auto">Σ Soma Automática das Equipes</button>
+                    <button class="seg-tab" data-gmode="direct">✏️ Edição Direta no Geral</button>
+                  </div>
+                </div>
+                <button class="btn btn-sm" id="btnRecalcTeamP">⚡ Recalcular Previstos (P)</button>
+                <button class="btn btn-sm" id="btnQuickAddDay">+1 Dia Útil</button>
+                <button class="btn btn-sm btn-emerald" id="btnEntryExportCsv">📥 Excel (.csv)</button>
+              </div>
+            </div>
+
+            <div id="entryAutoBanner" style="display:none; margin-bottom:12px;"></div>
+            <div id="entryValidation"></div>
+
+            <!-- MODE A: HORIZONTAL EXCEL GRID -->
+            <div id="entryGridContainer">
+              <div class="excel-grid-scroll">
+                <table class="excel-grid" id="excelGridTable"></table>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:11.5px; color:var(--ink-500);">
+                <span>💡 <strong>Dica:</strong> digite direto nas células de <strong>P</strong> (Previsto) ou <strong>R</strong> (Realizado). Use <code>Tab</code> ou <code>Enter</code> para avançar para o próximo dia.</span>
+                <span>Marcos semanais em verde escuro (S1, S2, S3) e fechamento em vermelho Viana e Moura (FIM).</span>
+              </div>
+            </div>
+
+            <!-- MODE B: SINGLE DAY VERTICAL VIEW -->
+            <div id="entrySingleContainer" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                <div style="font-size:11.5px; font-weight:800; color:var(--ink-500); text-transform:uppercase; letter-spacing:0.05em;">
+                  Selecione o Dia Útil (bolinha verde = já tem realizado)
+                </div>
+                <div class="seg-tabs" id="singleInputModeSwitch">
+                  <button class="seg-tab active" data-mode="cumulative">Digitar Acumulado (= Excel)</button>
+                  <button class="seg-tab" data-mode="daily">Digitar Só o Dia (+)</button>
+                </div>
+              </div>
+
+              <div class="day-chips" id="entryDayChips"></div>
+
+              <form id="singleEntryForm" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="excel-entry-wrap">
+                  <table class="excel-entry-table">
+                    <thead>
+                      <tr>
+                        <th>Indicador (Ordem do Excel)</th>
+                        <th class="num" id="thSinglePrev">Dia Anterior</th>
+                        <th class="num">Previsto (P) — Editável</th>
+                        <th class="num" id="thSingleInput">Realizado (R)</th>
+                        <th>Status ao Vivo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="singleEntryBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="field">
+                  <label for="f_obs">Observação do dia <small style="font-weight:500;">(opcional — ex.: Feirão Caixa, pendência FGTS...)</small></label>
+                  <input type="text" id="f_obs" placeholder="Anote qualquer evento relevante deste dia (opcional)" />
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-danger" id="btnClearDay">Limpar Realizado (R) deste Dia</button>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn" id="btnSaveAndNext">Salvar e Próximo Dia →</button>
+                    <button type="submit" class="btn btn-emerald">✓ Salvar Dia no Banco</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3: EQUIPES, MESES & REGRA DO FUNIL
+             ============================================================ -->
+        <section class="view-panel" id="view-setup">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">1. Cadastro de Equipes e Quantidade de Promotores</div>
+                <div class="card-sub">As equipes cadastradas aqui aparecem automaticamente nas abas de Lançamento Diário e nos Gráficos</div>
+              </div>
+              <button class="btn btn-emerald" id="btnSaveTeams">✓ Salvar Alterações nas Equipes</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="teamsSetupTable"></table>
+            </div>
+
+            <form id="addTeamForm" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-strong);">
+              <div class="field" style="flex:1; min-width:200px;">
+                <label for="nt_name">Nova Equipe</label>
+                <input type="text" id="nt_name" placeholder="Ex.: Equipe Frevo" required />
+              </div>
+              <div class="field" style="width:150px;">
+                <label for="nt_team">Qtd. Promotores</label>
+                <input type="number" id="nt_team" min="1" max="100" value="4" required />
+              </div>
+              <button type="submit" class="btn btn-primary">+ Adicionar Equipe</button>
+            </form>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">2. Criar Novo Mês e Quantidade de Dias Úteis</div>
+                  <div class="card-sub">Gere pelo calendário real ou pela quantidade livre de dias úteis</div>
+                </div>
+                <div class="seg-tabs" id="monthCreateModeSwitch">
+                  <button type="button" class="seg-tab active" data-cmode="calendar">Por Calendário</button>
+                  <button type="button" class="seg-tab" data-cmode="count">Qtd. de Dias Úteis</button>
+                </div>
+              </div>
+
+              <form id="newMonthForm" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="nm_name">Nome do Mês</label>
+                    <input type="text" id="nm_name" placeholder="Ex.: Janeiro 2027" required />
+                  </div>
+                  <div class="field">
+                    <label for="nm_ym">Código (AAAA-MM)</label>
+                    <input type="text" id="nm_ym" placeholder="2027-01" value="2027-01" required />
+                  </div>
+                </div>
+
+                <div id="nmCalendarFields" style="display:flex; flex-direction:column; gap:10px;">
+                  <div class="grid-2">
+                    <div class="field">
+                      <label for="nm_start">Dia Inicial</label>
+                      <input type="number" id="nm_start" min="1" max="15" value="4" />
+                    </div>
+                    <div class="field">
+                      <label for="nm_limit">Dia Limite (Fechamento)</label>
+                      <input type="number" id="nm_limit" min="10" max="31" value="25" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="nm_holidays">Feriados / Dias sem expediente (opcional, separados por vírgula)</label>
+                    <input type="text" id="nm_holidays" placeholder="Ex.: 1, 20" />
+                  </div>
+                </div>
+
+                <div id="nmCountFields" style="display:none; flex-direction:column; gap:10px;">
+                  <div class="field">
+                    <label for="nm_count">Quantidade de Dias Úteis do Mês</label>
+                    <input type="number" id="nm_count" min="4" max="31" value="17" />
+                    <small>Cria exatamente a quantidade informada (Dia 01 até Dia N), já distribuindo os 4 marcos semanais.</small>
+                  </div>
+                </div>
+
+                <div class="alert-inline alert-blue" id="nmPreviewBox" style="font-size:12px;"></div>
+                <button type="submit" class="btn btn-primary" style="align-self:flex-start;">+ Criar Mês com Previstos (P)</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Meses Criados &amp; Editar Dias Úteis</div>
+                  <div class="card-sub">Ajuste a quantidade de dias úteis ou os 4 marcos semanais de qualquer mês</div>
+                </div>
+              </div>
+
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table class="data-table" id="monthsListTable"></table>
+              </div>
+
+              <div style="background:#faf8f6; border:1px solid var(--border); border-radius:var(--radius-md); padding:12px 14px;" id="editMonthDaysBox">
+                <div style="font-size:12.5px; font-weight:800; margin-bottom:8px;" id="editMonthDaysTitle">Ajustar Dias Úteis</div>
+                <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                  <div class="field">
+                    <label for="em_days_csv">Dias Úteis (separados por vírgula)</label>
+                    <input type="text" id="em_days_csv" />
+                  </div>
+                  <div class="field">
+                    <label for="em_weekly_csv">4 Marcos Semanais (S1, S2, S3, Fim)</label>
+                    <input type="text" id="em_weekly_csv" />
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary" id="btnSaveMonthDays">✓ Salvar Dias e Marcos</button>
+                  <button type="button" class="btn btn-sm" id="btnQuickSet17">Usar 17 dias (1 a 17)</button>
+                  <button type="button" class="btn btn-sm" id="btnQuickSet20">Usar 20 dias (1 a 20)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">3. Regra do Funil &amp; Geração Automática dos Previstos (P)</div>
+                <div class="card-sub">Configure as metas globais e taxas da operação — o sistema calcula e distribui os Previstos (P) proporcionalmente aos promotores de cada equipe</div>
+              </div>
+              <div class="inline-field">
+                <label for="ruleMonthSel">Aplicar no Mês:</label>
+                <select id="ruleMonthSel"></select>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="r_cad">1. Cadastros (Meta Total)</label>
+                <input type="number" id="r_cad" min="0" value="2500" />
+              </div>
+              <div class="field">
+                <label for="r_mont">2/3. Montados = Avaliados</label>
+                <input type="number" id="r_mont" min="1" value="388" />
+              </div>
+              <div class="field">
+                <label for="r_aprov_rate">4/5. Taxa Aprovação (%)</label>
+                <input type="number" id="r_aprov_rate" min="1" max="100" value="40" />
+                <small id="r_aprov_calc">Resulta em 155 Aprovados / Lotes</small>
+              </div>
+              <div class="field">
+                <label for="r_cont">6. Meta Final Contratados</label>
+                <input type="number" id="r_cont" min="1" value="136" />
+                <small>Após perdas naturais (desistência + restrição)</small>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="r_desist">Taxa Desistência Premissa (%)</label>
+                <input type="number" id="r_desist" min="0" max="100" value="25" />
+              </div>
+              <div class="field">
+                <label for="r_restr">Taxa Restrição Premissa (%)</label>
+                <input type="number" id="r_restr" min="0" max="100" value="11" />
+              </div>
+              <div class="field">
+                <label for="r_w1">Contratos: 1ª Sem / 2ª Sem</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="r_w1" min="0" value="22" style="width:50%;" />
+                  <input type="number" id="r_w2" min="0" value="52" style="width:50%;" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="r_w3">Contratos: 3ª Sem / Fechamento</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="number" id="r_w3" min="0" value="90" style="width:50%;" />
+                  <input type="number" id="r_w4" min="0" value="136" style="width:50%;" />
+                </div>
+              </div>
+            </div>
+
+            <div class="formula-box" id="ruleFormulaPreview" style="margin-bottom:12px;"></div>
+
+            <div class="table-wrap" style="margin-bottom:14px;">
+              <table class="data-table" id="ruleSplitPreviewTable"></table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span style="font-size:12px; color:var(--ink-500);">Ao aplicar, todos os <strong>Realizados (R)</strong> já digitados são preservados — apenas a curva de <strong>Previstos (P)</strong> é recalculada.</span>
+              <button type="button" class="btn btn-emerald" id="btnApplyFunnelRule">⚡ Aplicar Regra e Gerar Previstos (P) do Mês</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: HISTÓRICO MENSAL
+             ============================================================ -->
+        <section class="view-panel" id="view-history">
+          <div class="grid-4" id="histSummaryKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="histChartTitle">Histórico Caruá — 17 Meses Fechados (Jul/25 a Nov/26)</div>
+                <div class="card-sub">Base histórica real da operação para calibrar metas e expectativas</div>
+              </div>
+              <div class="seg-tabs" id="histMetricTabs">
+                <button class="seg-tab active" data-metric="cont">Contratos</button>
+                <button class="seg-tab" data-metric="mont">Montados</button>
+                <button class="seg-tab" data-metric="aprov">Aprovados</button>
+              </div>
+            </div>
+            <svg id="svgHistChart" class="chart-svg" viewBox="0 0 1000 260"></svg>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tabela Consolidada do Histórico (Caruá: Jul/25 – Nov/26)</div>
+                <div class="card-sub">Taxas reais de aproveitamento, desistência e atingimento de meta</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="histTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 5: USUÁRIOS (CRIAR, EDITAR E REMOVER)
+             ============================================================ -->
+        <section class="view-panel" id="view-users">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Gerenciamento de Usuários</div>
+                <div class="card-sub">Crie, edite logins/senhas ou remova acessos ao painel Viana e Moura</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnNewUserModal">+ Novo Usuário</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="usersTable"></table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Link de Apresentação (Visualizar Retrato)</div>
+                <div class="card-sub">Compartilhe este link para exibir apenas os gráficos dinâmicos sem permitir edições</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnRegenRetratoKey">🔄 Gerar Novo Link</button>
+                <button type="button" class="btn btn-sm btn-gold" id="btnCopyRetratoUrl2">🔗 Copiar Link</button>
+              </div>
+            </div>
+            <input type="text" id="retratoShareUrlInput" readonly style="width:100%; background:#faf8f6; font-weight:600;" />
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Criar / Editar Usuário -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16px;" id="userModalTitle">Novo Usuário</strong>
+        <button type="button" class="btn btn-sm" id="btnCloseUserModal">Fechar</button>
+      </div>
+
+      <form id="userForm" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="u_id" />
+        <div class="field">
+          <label for="u_username">Login de Acesso *</label>
+          <input type="text" id="u_username" placeholder="Ex.: Maria" required />
+        </div>
+        <div class="field">
+          <label for="u_displayName">Nome de Exibição</label>
+          <input type="text" id="u_displayName" placeholder="Ex.: Maria Silva" />
+        </div>
+        <div class="field">
+          <label for="u_role">Função / Equipe</label>
+          <input type="text" id="u_role" placeholder="Ex.: Central de Vendas / Coordenação" value="Central de Vendas" />
+        </div>
+        <div class="field">
+          <label for="u_password" id="u_password_label">Senha *</label>
+          <input type="password" id="u_password" placeholder="Mínimo 4 caracteres" />
+          <small id="u_password_hint" style="display:none;">Deixe em branco para manter a senha atual.</small>
+        </div>
+
+        <div id="userFormErr" class="login-error"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="btn" id="btnCancelUserModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveUser">✓ Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
